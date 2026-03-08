@@ -42,7 +42,7 @@ const PropertyForm = () => {
     floor: null as number | null, total_floors: null as number | null,
     price_original: 0, price_discounted: null as number | null,
     amenities: [] as string[], photos: [] as string[],
-    virtual_tour_url: "", is_featured: false, status: "active",
+    virtual_tour_url: "", google_maps_url: "", is_featured: false, status: "active",
   });
 
   useEffect(() => {
