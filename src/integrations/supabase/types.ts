@@ -14,16 +14,139 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          address: string
+          amenities: string[] | null
+          bathrooms: number
+          created_at: string
+          created_by: string | null
+          description: string
+          floor: number | null
+          id: string
+          is_featured: boolean
+          location: string
+          photos: string[] | null
+          price_discounted: number | null
+          price_original: number
+          rooms: number
+          square_meters: number
+          status: string
+          title: string
+          total_floors: number | null
+          type: string
+          updated_at: string
+          views_count: number
+          virtual_tour_url: string | null
+        }
+        Insert: {
+          address?: string
+          amenities?: string[] | null
+          bathrooms?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          floor?: number | null
+          id?: string
+          is_featured?: boolean
+          location?: string
+          photos?: string[] | null
+          price_discounted?: number | null
+          price_original?: number
+          rooms?: number
+          square_meters?: number
+          status?: string
+          title: string
+          total_floors?: number | null
+          type?: string
+          updated_at?: string
+          views_count?: number
+          virtual_tour_url?: string | null
+        }
+        Update: {
+          address?: string
+          amenities?: string[] | null
+          bathrooms?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          floor?: number | null
+          id?: string
+          is_featured?: boolean
+          location?: string
+          photos?: string[] | null
+          price_discounted?: number | null
+          price_original?: number
+          rooms?: number
+          square_meters?: number
+          status?: string
+          title?: string
+          total_floors?: number | null
+          type?: string
+          updated_at?: string
+          views_count?: number
+          virtual_tour_url?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin_or_editor: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "editor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +273,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "editor"],
+    },
   },
 } as const
