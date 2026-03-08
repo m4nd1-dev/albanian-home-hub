@@ -16,6 +16,15 @@ const PropertyDetail = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const { t } = useLanguage();
 
+  // Increment view count once per visit
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (id && !tracked.current) {
+      tracked.current = true;
+      supabase.rpc("increment_property_views", { _property_id: id });
+    }
+  }, [id]);
+
   if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
