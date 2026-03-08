@@ -113,7 +113,7 @@ const AdminSettings = () => {
       .eq("key", "site");
     setSaving(null);
     if (error) toast.error(error.message);
-    else toast.success(t("form_updated"));
+    else toast.success(t("settings_saved"));
   };
 
   const savePropDefaults = async () => {
