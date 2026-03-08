@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2, Home, List, Users, LogOut, Settings } from "lucide-react";
+import { Building2, Home, List, Users, LogOut, Settings, Menu, X } from "lucide-react";
 
 const AdminLayout = () => {
   const { role, signOut, user } = useAuth();
   const location = useLocation();
   const { t } = useLanguage();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = [
     { to: "/admin", label: t("admin_dashboard"), icon: Home, end: true },
@@ -20,9 +22,34 @@ const AdminLayout = () => {
 
   return (
     <div className="min-h-screen flex bg-background">
-      <aside className="w-60 bg-card border-r border-border flex flex-col shrink-0">
+      {/* Mobile header */}
+      <div className="fixed top-0 left-0 right-0 z-40 flex items-center gap-3 p-3 bg-card border-b border-border md:hidden">
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1.5 rounded-lg hover:bg-muted">
+          {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+        <Link to="/admin" className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-gradient-navy flex items-center justify-center">
+            <Building2 className="w-3.5 h-3.5 text-primary-foreground" />
+          </div>
+          <span className="font-display text-base font-bold text-foreground">
+            Apro<span className="text-accent">.</span> Admin
+          </span>
+        </Link>
+      </div>
+
+      {/* Overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-card border-r border-border flex flex-col shrink-0 transition-transform duration-200 md:static md:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="p-4 border-b border-border">
-          <Link to="/admin" className="flex items-center gap-2">
+          <Link to="/admin" className="flex items-center gap-2" onClick={() => setSidebarOpen(false)}>
             <div className="w-8 h-8 rounded-lg bg-gradient-navy flex items-center justify-center">
               <Building2 className="w-4 h-4 text-primary-foreground" />
             </div>
@@ -40,6 +67,7 @@ const AdminLayout = () => {
               <Link
                 key={item.to}
                 to={item.to}
+                onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   active ? "bg-accent/10 text-accent" : "text-muted-foreground hover:bg-muted"
                 }`}
@@ -62,7 +90,7 @@ const AdminLayout = () => {
         </div>
       </aside>
 
-      <main className="flex-1 p-6 overflow-auto">
+      <main className="flex-1 p-4 md:p-6 overflow-auto pt-16 md:pt-6">
         <Outlet />
       </main>
     </div>
