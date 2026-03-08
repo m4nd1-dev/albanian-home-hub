@@ -38,6 +38,7 @@ const Properties = () => {
         case "price-desc": return priceB - priceA;
         case "newest": return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         case "largest": return b.squareMeters - a.squareMeters;
+        case "most-viewed": return b.viewsCount - a.viewsCount;
         default: return 0;
       }
     });
