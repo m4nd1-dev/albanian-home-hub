@@ -2,17 +2,29 @@ import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { getProperty, formatPrice, getDiscountPercent } from "@/data/properties";
+import { formatPrice, getDiscountPercent } from "@/data/properties";
+import { useProperty } from "@/hooks/use-properties";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 
 const PropertyDetail = () => {
   const { id } = useParams();
-  const property = getProperty(id || "");
+  const { data: property, isLoading } = useProperty(id || "");
   const [selectedPhoto, setSelectedPhoto] = useState(0);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const { t } = useLanguage();
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-muted rounded w-1/3 mx-auto" />
+          <div className="h-64 bg-muted rounded-xl max-w-2xl mx-auto" />
+        </div>
+      </div>
+    );
+  }
 
   if (!property) {
     return (

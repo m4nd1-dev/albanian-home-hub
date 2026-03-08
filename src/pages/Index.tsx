@@ -2,12 +2,11 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import PropertyCard from "@/components/PropertyCard";
-import { getFeatured, getActive } from "@/data/properties";
+import { useFeaturedProperties } from "@/hooks/use-properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Index = () => {
-  const featured = getFeatured();
-  const recent = getActive().slice(0, 3);
+  const { data: featured = [], isLoading } = useFeaturedProperties();
   const { t } = useLanguage();
 
   return (
@@ -26,11 +25,19 @@ const Index = () => {
             {t("view_all")} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {featured.map((p, i) => (
-            <PropertyCard key={p.id} property={p} index={i} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-card rounded-xl border border-border animate-pulse aspect-[3/4]" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {featured.map((p, i) => (
+              <PropertyCard key={p.id} property={p} index={i} />
+            ))}
+          </div>
+        )}
         <div className="md:hidden mt-6 text-center">
           <Link to="/properties" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
             {t("view_all")} <ArrowRight className="w-4 h-4" />
