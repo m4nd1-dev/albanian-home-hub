@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Home, Menu, X, Building2 } from "lucide-react";
+import { Menu, X, Building2, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const navLinks = [
-  { to: "/", label: "Kryefaqja" },
-  { to: "/properties", label: "Pronat" },
-  { to: "/contact", label: "Kontakt" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { t, locale, setLocale } = useLanguage();
+
+  const navLinks = [
+    { to: "/", label: t("nav_home") },
+    { to: "/properties", label: t("nav_properties") },
+    { to: "/contact", label: t("nav_contact") },
+  ];
+
+  const toggleLocale = () => setLocale(locale === "sq" ? "en" : "sq");
 
   return (
     <nav className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
@@ -38,16 +42,34 @@ const Navbar = () => {
               {l.label}
             </Link>
           ))}
+          <button
+            onClick={toggleLocale}
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Toggle language"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            {locale === "sq" ? "EN" : "SQ"}
+          </button>
         </div>
 
         {/* Mobile toggle */}
-        <button
-          className="md:hidden p-2 text-foreground"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            onClick={toggleLocale}
+            className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-muted text-muted-foreground"
+            aria-label="Toggle language"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            {locale === "sq" ? "EN" : "SQ"}
+          </button>
+          <button
+            className="p-2 text-foreground"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}

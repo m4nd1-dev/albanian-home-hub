@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 
 const AdminProperties = () => {
   const { role } = useAuth();
+  const { t } = useLanguage();
   const [properties, setProperties] = useState<Tables<"properties">[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -20,26 +22,26 @@ const AdminProperties = () => {
   useEffect(() => { fetchProperties(); }, []);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Jeni i sigurt që doni ta fshini?")) return;
+    if (!confirm(t("admin_confirm_delete"))) return;
     const { error } = await supabase.from("properties").delete().eq("id", id);
     if (error) toast.error(error.message);
     else {
-      toast.success("Prona u fshi!");
+      toast.success(t("admin_deleted"));
       fetchProperties();
     }
   };
 
-  if (loading) return <div className="text-muted-foreground">Duke ngarkuar...</div>;
+  if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold text-foreground">Pronat</h1>
+        <h1 className="font-display text-2xl font-bold text-foreground">{t("admin_properties")}</h1>
         <Link
           to="/admin/properties/new"
           className="h-9 px-4 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2"
         >
-          <Plus className="w-4 h-4" /> Shto Pronë
+          <Plus className="w-4 h-4" /> {t("admin_add_property")}
         </Link>
       </div>
 
@@ -47,12 +49,12 @@ const AdminProperties = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left">
-              <th className="px-4 py-3 text-muted-foreground font-medium">Foto</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Titulli</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Tipi</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Çmimi</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Statusi</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Veprime</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_photo_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_title_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_type_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_price_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_status_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_actions_col")}</th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +68,7 @@ const AdminProperties = () => {
                   )}
                 </td>
                 <td className="px-4 py-3 text-foreground font-medium">{p.title}</td>
-                <td className="px-4 py-3 text-muted-foreground capitalize">{p.type === "apartment" ? "Apartament" : "Shtëpi"}</td>
+                <td className="px-4 py-3 text-muted-foreground capitalize">{p.type === "apartment" ? t("type_apartment") : t("type_home")}</td>
                 <td className="px-4 py-3 text-foreground">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</td>
                 <td className="px-4 py-3">
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -74,7 +76,7 @@ const AdminProperties = () => {
                     p.status === "sold" ? "bg-accent/10 text-accent" :
                     "bg-muted text-muted-foreground"
                   }`}>
-                    {p.status === "active" ? "Aktive" : p.status === "sold" ? "Shitur" : "Arkivuar"}
+                    {p.status === "active" ? t("admin_active") : p.status === "sold" ? t("admin_sold") : t("admin_archived")}
                   </span>
                 </td>
                 <td className="px-4 py-3">
@@ -92,7 +94,7 @@ const AdminProperties = () => {
               </tr>
             ))}
             {properties.length === 0 && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Nuk ka prona ende.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">{t("admin_no_properties")}</td></tr>
             )}
           </tbody>
         </table>
