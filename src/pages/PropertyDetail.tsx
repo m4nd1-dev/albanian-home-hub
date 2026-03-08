@@ -1,9 +1,10 @@
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { formatPrice, getDiscountPercent } from "@/data/properties";
 import { useProperty } from "@/hooks/use-properties";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
@@ -14,6 +15,15 @@ const PropertyDetail = () => {
   const [selectedPhoto, setSelectedPhoto] = useState(0);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const { t } = useLanguage();
+
+  // Increment view count once per visit
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (id && !tracked.current) {
+      tracked.current = true;
+      supabase.rpc("increment_property_views", { _property_id: id });
+    }
+  }, [id]);
 
   if (isLoading) {
     return (

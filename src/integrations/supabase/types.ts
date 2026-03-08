@@ -167,6 +167,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_property_views: {
+        Args: { _property_id: string }
+        Returns: undefined
+      }
       is_admin_or_editor: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
