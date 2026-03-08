@@ -167,6 +167,7 @@ export const translations = {
   form_featured: { sq: "Shëno si pronë të veçantë (Featured)", en: "Mark as featured property" },
   form_gmaps_label: { sq: "Google Maps URL", en: "Google Maps URL" },
   form_virtual_tour_label: { sq: "URL e Turit Virtual", en: "Virtual Tour URL" },
+  virtual_tour_title: { sq: "Tur Virtual", en: "Virtual Tour" },
   form_virtual_tour_helper: { sq: "Vendosni linkun e turit virtual (p.sh. Matterport, 360°, etj.)", en: "Paste the virtual tour link (e.g. Matterport, 360°, etc.)" },
   form_gmaps_helper_title: { sq: "Si të merrni URL-në e embed nga Google Maps:", en: "How to get the embed URL from Google Maps:" },
   form_gmaps_step1: { sq: "Hapni Google Maps dhe gjeni vendndodhjen", en: "Open Google Maps and find the location" },
