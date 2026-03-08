@@ -20,11 +20,32 @@ const AdminUsers = () => {
   const [newUser, setNewUser] = useState({ email: "", password: "", full_name: "", role: "editor" as "admin" | "editor" });
   const [adding, setAdding] = useState(false);
 
+  const fetchUsers = async () => {
+    const { data: roles } = await supabase.from("user_roles").select("*");
+    const { data: profiles } = await supabase.from("profiles").select("*");
+
+    if (!roles) { setLoading(false); return; }
+
+    const userList: UserWithRole[] = roles.map((r) => {
+      const profile = profiles?.find((p) => p.user_id === r.user_id);
+      return {
+        id: r.user_id,
+        email: "",
+        full_name: profile?.full_name ?? null,
+        role: r.role,
+        role_id: r.id,
+      };
+    });
+
+    setUsers(userList);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchUsers(); }, []);
+
   if (role !== "admin") {
     return <div className="text-muted-foreground">Nuk keni akses.</div>;
   }
-
-  const fetchUsers = async () => {
     const { data: roles } = await supabase.from("user_roles").select("*");
     const { data: profiles } = await supabase.from("profiles").select("*");
 
