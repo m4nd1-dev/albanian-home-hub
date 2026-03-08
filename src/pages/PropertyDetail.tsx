@@ -120,16 +120,41 @@ const PropertyDetail = () => {
             {/* Google Maps Embed */}
             <h3 className="font-display text-lg font-semibold text-foreground mb-3">{t("map_title")}</h3>
             <div className="rounded-xl overflow-hidden border border-border mb-6">
-              <iframe
-                title="Property Location"
-                width="100%"
-                height="300"
-                style={{ border: 0 }}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                src={property.googleMapsUrl || `https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
-                allowFullScreen
-              />
+              {property.googleMapsUrl ? (
+                property.googleMapsUrl.includes("/embed") || property.googleMapsUrl.includes("output=embed") ? (
+                  <iframe
+                    title="Property Location"
+                    width="100%"
+                    height="300"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src={property.googleMapsUrl}
+                    allowFullScreen
+                  />
+                ) : (
+                  <a
+                    href={property.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 py-8 text-accent hover:text-accent/80 transition-colors"
+                  >
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {t("map_title")} — Google Maps
+                  </a>
+                )
+              ) : (
+                <iframe
+                  title="Property Location"
+                  width="100%"
+                  height="300"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
+                  allowFullScreen
+                />
+              )}
             </div>
           </div>
         </div>
