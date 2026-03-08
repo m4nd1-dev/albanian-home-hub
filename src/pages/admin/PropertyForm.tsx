@@ -253,16 +253,16 @@ const PropertyForm = () => {
             </div>
           </div>
           <div>
-            <label className={labelClass}>Google Maps URL</label>
+            <label className={labelClass}>{t("form_gmaps_label")}</label>
             <input type="url" value={form.google_maps_url} onChange={(e) => setForm({ ...form, google_maps_url: e.target.value })} className={inputClass} placeholder="https://www.google.com/maps/embed?pb=..." />
             <div className="mt-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2.5 space-y-1.5">
-              <p className="font-medium text-foreground/80">Si të merrni URL-në e embed nga Google Maps:</p>
+              <p className="font-medium text-foreground/80">{t("form_gmaps_helper_title")}</p>
               <ol className="list-decimal list-inside space-y-0.5">
-                <li>Hapni <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Google Maps</a> dhe gjeni vendndodhjen</li>
-                <li>Klikoni <strong>Share</strong> → <strong>Embed a map</strong></li>
-                <li>Kopjoni vetëm URL-në brenda <code className="bg-muted px-1 py-0.5 rounded text-[11px]">src="..."</code></li>
+                <li>{t("form_gmaps_step1")}</li>
+                <li>{t("form_gmaps_step2")}</li>
+                <li>{t("form_gmaps_step3")}</li>
               </ol>
-              <p className="text-muted-foreground/80">Mund të përdorni edhe një link të zakonshëm (share link), por embed URL jep pamjen më të mirë.</p>
+              <p className="text-muted-foreground/80">{t("form_gmaps_note")}</p>
             </div>
           </div>
           <div className="flex items-center gap-3 pt-1">
