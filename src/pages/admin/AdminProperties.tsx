@@ -3,15 +3,26 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const AdminProperties = () => {
   const { role } = useAuth();
   const { t } = useLanguage();
   const [properties, setProperties] = useState<Tables<"properties">[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const fetchProperties = async () => {
     const { data } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
@@ -21,14 +32,15 @@ const AdminProperties = () => {
 
   useEffect(() => { fetchProperties(); }, []);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t("admin_confirm_delete"))) return;
-    const { error } = await supabase.from("properties").delete().eq("id", id);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    const { error } = await supabase.from("properties").delete().eq("id", deleteId);
     if (error) toast.error(error.message);
     else {
       toast.success(t("admin_deleted"));
       fetchProperties();
     }
+    setDeleteId(null);
   };
 
   if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
@@ -85,7 +97,7 @@ const AdminProperties = () => {
                       <Pencil className="w-4 h-4" />
                     </Link>
                     {role === "admin" && (
-                      <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive">
+                      <button onClick={() => setDeleteId(p.id)} className="p-1.5 rounded hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
@@ -99,6 +111,23 @@ const AdminProperties = () => {
           </tbody>
         </table>
       </div>
+
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("admin_confirm_delete")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("admin_confirm_delete")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("form_back")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {t("admin_deleted").replace("!", "")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
