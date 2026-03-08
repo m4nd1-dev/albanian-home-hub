@@ -5,13 +5,25 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import { toast } from "sonner";
-import { Loader2, Save, ArrowLeft, X, Upload } from "lucide-react";
+import { motion } from "framer-motion";
+import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 
 const AMENITY_OPTIONS = [
   "Ballkon", "Parking", "Ashensor", "Ngrohje Qendrore", "Mobiluar",
   "Kopsht", "Pishinë", "Garazh", "Sistem Sigurie", "Pamje Panoramike",
   "Tarracë", "Portier 24/7", "Klima", "Depo", "Rinovuar",
 ];
+
+const sectionVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.08, duration: 0.3, ease: [0.25, 0.1, 0.25, 1] as const },
+  }),
+};
 
 const PropertyForm = () => {
   const { id } = useParams();
@@ -21,6 +33,8 @@ const PropertyForm = () => {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(!!isEdit);
   const [saving, setSaving] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const [form, setForm] = useState({
     title: "", description: "", type: "apartment" as string,
@@ -52,6 +66,7 @@ const PropertyForm = () => {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
+    setUploading(true);
     for (const file of Array.from(files)) {
       const ext = file.name.split(".").pop();
       const path = `${crypto.randomUUID()}.${ext}`;
@@ -60,10 +75,17 @@ const PropertyForm = () => {
       const { data: { publicUrl } } = supabase.storage.from("property-images").getPublicUrl(path);
       setForm((prev) => ({ ...prev, photos: [...prev.photos, publicUrl] }));
     }
+    setUploading(false);
   };
 
   const removePhoto = (idx: number) => {
     setForm((prev) => ({ ...prev, photos: prev.photos.filter((_, i) => i !== idx) }));
+  };
+
+  const addPhotoUrl = () => {
+    if (!photoUrl) return;
+    setForm((prev) => ({ ...prev, photos: [...prev.photos, photoUrl] }));
+    setPhotoUrl("");
   };
 
   const toggleAmenity = (a: string) => {
@@ -100,33 +122,62 @@ const PropertyForm = () => {
     setSaving(false);
   };
 
-  if (loading) return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> {t("admin_loading")}</div>;
+  if (loading) {
+    return (
+      <div className="max-w-3xl space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-6 w-32" />
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <div className="grid grid-cols-2 gap-4">
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+          </div>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <div className="grid grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10" />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent";
-  const labelClass = "text-sm font-medium text-foreground mb-1 block";
+  const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm border border-transparent focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all";
+  const labelClass = "text-sm font-medium text-foreground mb-1.5 block";
 
   return (
-    <div className="max-w-3xl">
-      <button onClick={() => navigate("/admin/properties")} className="text-sm text-muted-foreground hover:text-accent mb-4 flex items-center gap-1">
-        <ArrowLeft className="w-4 h-4" /> {t("form_back")}
-      </button>
-      <h1 className="font-display text-2xl font-bold text-foreground mb-6">
-        {isEdit ? t("form_edit_title") : t("form_add_title")}
-      </h1>
+    <div className="max-w-3xl pb-8">
+      {/* Back + Title */}
+      <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }}>
+        <button onClick={() => navigate("/admin/properties")} className="text-sm text-muted-foreground hover:text-accent mb-4 flex items-center gap-1.5 group transition-colors">
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" /> {t("form_back")}
+        </button>
+        <h1 className="font-display text-2xl font-bold text-foreground mb-6">
+          {isEdit ? t("form_edit_title") : t("form_add_title")}
+        </h1>
+      </motion.div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-          <h2 className="font-display text-base font-semibold text-foreground">{t("form_basic_info")}</h2>
-          <div>
-            <label className={labelClass}>{t("form_title_label")} *</label>
-            <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} />
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Basic Info */}
+        <motion.div custom={0} variants={sectionVariants} initial="hidden" animate="visible"
+          className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Info className="w-4 h-4 text-accent" />
+            <h2 className="font-display text-base font-semibold text-foreground">{t("form_basic_info")}</h2>
           </div>
           <div>
-            <label className={labelClass}>{t("form_desc_label")} *</label>
+            <label className={labelClass}>{t("form_title_label")} <span className="text-destructive">*</span></label>
+            <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder="e.g. Apartament 2+1 në Bllok" />
+          </div>
+          <div>
+            <label className={labelClass}>{t("form_desc_label")} <span className="text-destructive">*</span></label>
             <textarea required rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-none" />
+              className="w-full px-3 py-2.5 rounded-lg bg-muted text-foreground text-sm border border-transparent focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all resize-none"
+              placeholder="Describe the property..." />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t("form_type_label")}</label>
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}>
@@ -143,21 +194,26 @@ const PropertyForm = () => {
               </select>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>{t("form_location_label")} *</label>
-              <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputClass} />
+              <label className={labelClass}>{t("form_location_label")} <span className="text-destructive">*</span></label>
+              <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputClass} placeholder="e.g. Tiranë" />
             </div>
             <div>
               <label className={labelClass}>{t("form_address_label")}</label>
-              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputClass} />
+              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputClass} placeholder="e.g. Rruga Myslym Shyri" />
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-          <h2 className="font-display text-base font-semibold text-foreground">{t("form_details")}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Details */}
+        <motion.div custom={1} variants={sectionVariants} initial="hidden" animate="visible"
+          className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Layers className="w-4 h-4 text-accent" />
+            <h2 className="font-display text-base font-semibold text-foreground">{t("form_details")}</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <label className={labelClass}>m²</label>
               <input type="number" min={0} value={form.square_meters} onChange={(e) => setForm({ ...form, square_meters: +e.target.value })} className={inputClass} />
@@ -175,13 +231,18 @@ const PropertyForm = () => {
               <input type="number" min={0} value={form.floor ?? ""} onChange={(e) => setForm({ ...form, floor: e.target.value ? +e.target.value : null })} className={inputClass} />
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-          <h2 className="font-display text-base font-semibold text-foreground">{t("form_price_section")}</h2>
-          <div className="grid grid-cols-2 gap-4">
+        {/* Price */}
+        <motion.div custom={2} variants={sectionVariants} initial="hidden" animate="visible"
+          className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 mb-1">
+            <DollarSign className="w-4 h-4 text-accent" />
+            <h2 className="font-display text-base font-semibold text-foreground">{t("form_price_section")}</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>{t("form_price_original")} *</label>
+              <label className={labelClass}>{t("form_price_original")} <span className="text-destructive">*</span></label>
               <input required type="number" min={0} value={form.price_original} onChange={(e) => setForm({ ...form, price_original: +e.target.value })} className={inputClass} />
             </div>
             <div>
@@ -189,78 +250,114 @@ const PropertyForm = () => {
               <input type="number" min={0} value={form.price_discounted ?? ""} onChange={(e) => setForm({ ...form, price_discounted: e.target.value ? +e.target.value : null })} className={inputClass} />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-            <input type="checkbox" checked={form.is_featured} onChange={(e) => setForm({ ...form, is_featured: e.target.checked })} className="accent-accent" />
-            {t("form_featured")}
-          </label>
-        </div>
+          <div className="flex items-center gap-3 pt-1">
+            <Switch checked={form.is_featured} onCheckedChange={(checked) => setForm({ ...form, is_featured: checked })} />
+            <div className="flex items-center gap-1.5 text-sm text-foreground">
+              <Star className="w-3.5 h-3.5 text-accent" />
+              {t("form_featured")}
+            </div>
+          </div>
+        </motion.div>
 
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+        {/* Photos */}
+        <motion.div custom={3} variants={sectionVariants} initial="hidden" animate="visible"
+          className="bg-card border border-border rounded-xl p-5 space-y-4">
           <h2 className="font-display text-base font-semibold text-foreground">{t("form_photos")}</h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
             {form.photos.map((photo, i) => (
-              <div key={i} className="relative w-24 h-20 rounded-lg overflow-hidden border border-border group">
+              <div key={i} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-border group">
                 <img src={photo} alt="" className="w-full h-full object-cover" />
-                <button type="button" onClick={() => removePhoto(i)} className="absolute top-1 right-1 w-5 h-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <X className="w-3 h-3" />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
+                <button type="button" onClick={() => removePhoto(i)}
+                  className="absolute top-1.5 right-1.5 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100">
+                  <X className="w-3.5 h-3.5" />
                 </button>
+                <span className="absolute bottom-1.5 left-1.5 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                  {i + 1}/{form.photos.length}
+                </span>
               </div>
             ))}
-            <label className="w-24 h-20 rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-accent transition-colors text-muted-foreground">
-              <Upload className="w-5 h-5 mb-1" />
-              <span className="text-xs">{t("form_upload")}</span>
-              <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" />
+            <label className={`aspect-[4/3] rounded-lg border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-accent hover:bg-accent/5 transition-all text-muted-foreground ${uploading ? "pointer-events-none opacity-50" : ""}`}>
+              {uploading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  <Upload className="w-5 h-5 mb-1" />
+                  <span className="text-xs font-medium">{t("form_upload")}</span>
+                </>
+              )}
+              <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" disabled={uploading} />
             </label>
           </div>
+          {form.photos.length === 0 && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
+              <ImageOff className="w-4 h-4 shrink-0" />
+              No photos added yet. Upload or paste a URL below.
+            </div>
+          )}
           <div>
             <label className={labelClass}>{t("form_photo_url")}</label>
             <div className="flex gap-2">
               <input
-                id="photo-url"
                 type="url"
                 placeholder="https://..."
+                value={photoUrl}
+                onChange={(e) => setPhotoUrl(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPhotoUrl(); } }}
                 className={inputClass}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const input = e.target as HTMLInputElement;
-                    if (input.value) {
-                      setForm((prev) => ({ ...prev, photos: [...prev.photos, input.value] }));
-                      input.value = "";
-                    }
-                  }
-                }}
               />
+              <button
+                type="button"
+                onClick={addPhotoUrl}
+                disabled={!photoUrl}
+                className="h-10 px-4 rounded-lg bg-muted text-foreground text-sm font-medium hover:bg-accent/10 transition-colors disabled:opacity-40 flex items-center gap-1.5 shrink-0"
+              >
+                <Plus className="w-4 h-4" /> Add
+              </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-          <h2 className="font-display text-base font-semibold text-foreground">{t("form_amenities")}</h2>
+        {/* Amenities */}
+        <motion.div custom={4} variants={sectionVariants} initial="hidden" animate="visible"
+          className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-base font-semibold text-foreground">{t("form_amenities")}</h2>
+            <span className="text-xs text-muted-foreground">{form.amenities.length} selected</span>
+          </div>
           <div className="flex flex-wrap gap-2">
             {AMENITY_OPTIONS.map((a) => {
               const key = AMENITY_KEYS[a];
+              const selected = form.amenities.includes(a);
               return (
                 <button
                   key={a} type="button" onClick={() => toggleAmenity(a)}
-                  className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
-                    form.amenities.includes(a)
-                      ? "bg-accent text-accent-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-accent/10"
+                  className={`text-xs px-3.5 py-2 rounded-full font-medium transition-all ${
+                    selected
+                      ? "bg-accent text-accent-foreground shadow-sm scale-[1.02]"
+                      : "bg-muted text-muted-foreground hover:bg-accent/10 hover:text-foreground"
                   }`}
                 >
+                  {selected && "✓ "}
                   {key ? t(key) : a}
                 </button>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
-        <button type="submit" disabled={saving}
-          className="h-11 px-8 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {isEdit ? t("form_save") : t("form_add_btn")}
-        </button>
+        {/* Submit */}
+        <motion.div custom={5} variants={sectionVariants} initial="hidden" animate="visible" className="flex items-center gap-3 pt-2">
+          <button type="submit" disabled={saving}
+            className="h-11 px-8 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-all hover:shadow-md flex items-center gap-2 disabled:opacity-50">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {isEdit ? t("form_save") : t("form_add_btn")}
+          </button>
+          <button type="button" onClick={() => navigate("/admin/properties")}
+            className="h-11 px-6 rounded-lg bg-muted text-muted-foreground font-medium text-sm hover:bg-muted/80 transition-colors">
+            {t("form_back")}
+          </button>
+        </motion.div>
       </form>
     </div>
   );
