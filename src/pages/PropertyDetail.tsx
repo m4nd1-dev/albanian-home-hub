@@ -127,7 +127,7 @@ const PropertyDetail = () => {
                 style={{ border: 0 }}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                src={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
+                src={property.googleMapsUrl || `https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
                 allowFullScreen
               />
             </div>

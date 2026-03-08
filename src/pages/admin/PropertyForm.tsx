@@ -42,7 +42,7 @@ const PropertyForm = () => {
     floor: null as number | null, total_floors: null as number | null,
     price_original: 0, price_discounted: null as number | null,
     amenities: [] as string[], photos: [] as string[],
-    virtual_tour_url: "", is_featured: false, status: "active",
+    virtual_tour_url: "", google_maps_url: "", is_featured: false, status: "active",
   });
 
   useEffect(() => {
@@ -57,6 +57,7 @@ const PropertyForm = () => {
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
         virtual_tour_url: data.virtual_tour_url || "",
+        google_maps_url: (data as any).google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
       });
       setLoading(false);
@@ -107,6 +108,7 @@ const PropertyForm = () => {
       floor: form.floor || null,
       total_floors: form.total_floors || null,
       virtual_tour_url: form.virtual_tour_url || null,
+      google_maps_url: form.google_maps_url || null,
       created_by: user?.id,
     };
 
@@ -249,6 +251,11 @@ const PropertyForm = () => {
               <label className={labelClass}>{t("form_price_discount")}</label>
               <input type="number" min={0} value={form.price_discounted ?? ""} onChange={(e) => setForm({ ...form, price_discounted: e.target.value ? +e.target.value : null })} className={inputClass} />
             </div>
+          </div>
+          <div>
+            <label className={labelClass}>Google Maps URL</label>
+            <input type="url" value={form.google_maps_url} onChange={(e) => setForm({ ...form, google_maps_url: e.target.value })} className={inputClass} placeholder="https://www.google.com/maps/embed?pb=..." />
+            <p className="text-xs text-muted-foreground mt-1">Paste the Google Maps embed or share URL for this property</p>
           </div>
           <div className="flex items-center gap-3 pt-1">
             <Switch checked={form.is_featured} onCheckedChange={(checked) => setForm({ ...form, is_featured: checked })} />
