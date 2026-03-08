@@ -108,6 +108,7 @@ const PropertyForm = () => {
       floor: form.floor || null,
       total_floors: form.total_floors || null,
       virtual_tour_url: form.virtual_tour_url || null,
+      google_maps_url: form.google_maps_url || null,
       created_by: user?.id,
     };
 
