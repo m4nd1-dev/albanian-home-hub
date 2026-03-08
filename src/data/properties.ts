@@ -48,6 +48,7 @@ export const toDisplay = (p: Property): PropertyDisplay => ({
   status: p.status,
   viewsCount: p.views_count,
   createdAt: p.created_at,
+  googleMapsUrl: (p as any).google_maps_url,
 });
 
 export const formatPrice = (price: number) =>
