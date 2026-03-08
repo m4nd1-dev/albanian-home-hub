@@ -25,6 +25,7 @@ export interface PropertyDisplay {
   viewsCount: number;
   createdAt: string;
   googleMapsUrl?: string | null;
+  virtualTourUrl?: string | null;
 }
 
 // Convert DB row to display format
@@ -49,6 +50,7 @@ export const toDisplay = (p: Property): PropertyDisplay => ({
   viewsCount: p.views_count,
   createdAt: p.created_at,
   googleMapsUrl: (p as any).google_maps_url,
+  virtualTourUrl: p.virtual_tour_url,
 });
 
 export const formatPrice = (price: number) =>

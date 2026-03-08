@@ -117,6 +117,24 @@ const PropertyDetail = () => {
               })}
             </div>
 
+            {/* Virtual Tour Embed */}
+            {property.virtualTourUrl && (
+              <>
+                <h3 className="font-display text-lg font-semibold text-foreground mb-3">{t("virtual_tour_title")}</h3>
+                <div className="rounded-xl overflow-hidden border border-border mb-6">
+                  <iframe
+                    title="Virtual Tour"
+                    width="100%"
+                    height="400"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    src={property.virtualTourUrl}
+                    allowFullScreen
+                  />
+                </div>
+              </>
+            )}
+
             {/* Google Maps Embed */}
             <h3 className="font-display text-lg font-semibold text-foreground mb-3">{t("map_title")}</h3>
             <div className="rounded-xl overflow-hidden border border-border mb-6">
