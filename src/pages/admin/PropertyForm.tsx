@@ -265,6 +265,11 @@ const PropertyForm = () => {
               <p className="text-muted-foreground/80">{t("form_gmaps_note")}</p>
             </div>
           </div>
+          <div>
+            <label className={labelClass}>{t("form_virtual_tour_label")}</label>
+            <input type="url" value={form.virtual_tour_url} onChange={(e) => setForm({ ...form, virtual_tour_url: e.target.value })} className={inputClass} placeholder="https://my.matterport.com/show/?m=..." />
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("form_virtual_tour_helper")}</p>
+          </div>
           <div className="flex items-center gap-3 pt-1">
             <Switch checked={form.is_featured} onCheckedChange={(checked) => setForm({ ...form, is_featured: checked })} />
             <div className="flex items-center gap-1.5 text-sm text-foreground">
