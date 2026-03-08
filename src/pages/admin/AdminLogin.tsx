@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Building2, LogIn, Loader2 } from "lucide-react";
 
 const AdminLogin = () => {
   const { user, role, loading, signIn } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,8 +40,8 @@ const AdminLogin = () => {
           <div className="w-12 h-12 rounded-xl bg-gradient-navy flex items-center justify-center mx-auto mb-4">
             <Building2 className="w-6 h-6 text-primary-foreground" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-foreground">Admin Panel</h1>
-          <p className="text-sm text-muted-foreground mt-1">Identifikohuni për të hyrë</p>
+          <h1 className="font-display text-2xl font-bold text-foreground">{t("admin_login_title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t("admin_login_subtitle")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-card border border-border rounded-xl p-6 space-y-4">
@@ -47,7 +49,7 @@ const AdminLogin = () => {
             <div className="text-sm text-destructive bg-destructive/10 px-3 py-2 rounded-lg">{error}</div>
           )}
           <div>
-            <label className="text-sm font-medium text-foreground mb-1 block">Email</label>
+            <label className="text-sm font-medium text-foreground mb-1 block">{t("form_email")}</label>
             <input
               required type="email" value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -55,7 +57,7 @@ const AdminLogin = () => {
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1 block">Fjalëkalimi</label>
+            <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_password")}</label>
             <input
               required type="password" value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -67,7 +69,7 @@ const AdminLogin = () => {
             className="w-full h-10 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-            Hyr
+            {t("admin_login_btn")}
           </button>
         </form>
       </div>

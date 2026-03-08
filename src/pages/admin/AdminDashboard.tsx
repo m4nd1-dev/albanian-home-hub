@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, Eye, Home, TrendingUp } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Tables } from "@/integrations/supabase/types";
 
 const AdminDashboard = () => {
   const [properties, setProperties] = useState<Tables<"properties">[]>([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useLanguage();
 
   useEffect(() => {
     supabase.from("properties").select("*").then(({ data }) => {
@@ -19,17 +21,17 @@ const AdminDashboard = () => {
   const totalViews = properties.reduce((s, p) => s + p.views_count, 0);
 
   const stats = [
-    { label: "Prona Gjithsej", value: properties.length, icon: Building2, color: "text-accent" },
-    { label: "Aktive", value: active, icon: Home, color: "text-success" },
-    { label: "Shitura", value: sold, icon: TrendingUp, color: "text-accent" },
-    { label: "Shikime Totale", value: totalViews, icon: Eye, color: "text-muted-foreground" },
+    { label: t("admin_total_properties"), value: properties.length, icon: Building2, color: "text-accent" },
+    { label: t("admin_active"), value: active, icon: Home, color: "text-success" },
+    { label: t("admin_sold"), value: sold, icon: TrendingUp, color: "text-accent" },
+    { label: t("admin_total_views"), value: totalViews, icon: Eye, color: "text-muted-foreground" },
   ];
 
-  if (loading) return <div className="text-muted-foreground">Duke ngarkuar...</div>;
+  if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-foreground mb-6">Dashboard</h1>
+      <h1 className="font-display text-2xl font-bold text-foreground mb-6">{t("admin_dashboard")}</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
@@ -43,15 +45,15 @@ const AdminDashboard = () => {
         ))}
       </div>
 
-      <h2 className="font-display text-lg font-semibold text-foreground mb-4">Pronat e Fundit</h2>
+      <h2 className="font-display text-lg font-semibold text-foreground mb-4">{t("admin_recent")}</h2>
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left">
-              <th className="px-4 py-3 text-muted-foreground font-medium">Titulli</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Vendndodhja</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Çmimi</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Statusi</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_title_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_location_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_price_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_status_col")}</th>
             </tr>
           </thead>
           <tbody>
@@ -68,13 +70,13 @@ const AdminDashboard = () => {
                     p.status === "sold" ? "bg-accent/10 text-accent" :
                     "bg-muted text-muted-foreground"
                   }`}>
-                    {p.status === "active" ? "Aktive" : p.status === "sold" ? "Shitur" : "Arkivuar"}
+                    {p.status === "active" ? t("admin_active") : p.status === "sold" ? t("admin_sold") : t("admin_archived")}
                   </span>
                 </td>
               </tr>
             ))}
             {properties.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Nuk ka prona ende.</td></tr>
+              <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">{t("admin_no_properties")}</td></tr>
             )}
           </tbody>
         </table>

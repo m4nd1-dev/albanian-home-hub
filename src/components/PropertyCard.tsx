@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
 import { motion } from "framer-motion";
 import { Property, formatPrice, getDiscountPercent } from "@/data/properties";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PropertyCardProps {
   property: Property;
@@ -10,6 +11,7 @@ interface PropertyCardProps {
 
 const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
   const discount = getDiscountPercent(property.priceOriginal, property.priceDiscounted);
+  const { t } = useLanguage();
 
   return (
     <motion.div
@@ -19,7 +21,6 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
     >
       <Link to={`/property/${property.id}`} className="group block">
         <div className="bg-card rounded-xl overflow-hidden border border-border shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300">
-          {/* Image */}
           <div className="relative aspect-[4/3] overflow-hidden">
             <img
               src={property.photos[0]}
@@ -27,10 +28,9 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
             />
-            {/* Badges */}
             <div className="absolute top-3 left-3 flex gap-2">
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary text-primary-foreground capitalize">
-                {property.type === "apartment" ? "Apartament" : "Shtëpi"}
+                {property.type === "apartment" ? t("type_apartment") : t("type_home")}
               </span>
               {discount > 0 && (
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-discount text-destructive-foreground flex items-center gap-1">
@@ -40,12 +40,11 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
             </div>
             {property.status === "sold" && (
               <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
-                <span className="font-display text-2xl font-bold text-card uppercase tracking-widest">Shitur</span>
+                <span className="font-display text-2xl font-bold text-card uppercase tracking-widest">{t("sold_label")}</span>
               </div>
             )}
           </div>
 
-          {/* Content */}
           <div className="p-4">
             <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1.5">
               <MapPin className="w-3.5 h-3.5" />

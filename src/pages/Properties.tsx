@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import PropertyCard from "@/components/PropertyCard";
 import FilterBar from "@/components/FilterBar";
 import { getActive } from "@/data/properties";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -10,6 +11,7 @@ const Properties = () => {
   const [type, setType] = useState("all");
   const [sort, setSort] = useState("price-asc");
   const [maxPrice, setMaxPrice] = useState(500000);
+  const { t } = useLanguage();
 
   const filtered = useMemo(() => {
     let list = getActive();
@@ -43,8 +45,8 @@ const Properties = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="font-display text-3xl font-bold text-foreground mb-2">Pronat</h1>
-      <p className="text-muted-foreground text-sm mb-6">{filtered.length} prona të gjetura</p>
+      <h1 className="font-display text-3xl font-bold text-foreground mb-2">{t("properties_title")}</h1>
+      <p className="text-muted-foreground text-sm mb-6">{filtered.length} {t("properties_count")}</p>
 
       <FilterBar
         search={search} onSearchChange={setSearch}
@@ -61,8 +63,8 @@ const Properties = () => {
         </div>
       ) : (
         <div className="text-center py-20 text-muted-foreground">
-          <p className="text-lg">Nuk u gjet asnjë pronë.</p>
-          <p className="text-sm mt-1">Provoni të ndryshoni filtrat.</p>
+          <p className="text-lg">{t("no_results")}</p>
+          <p className="text-sm mt-1">{t("no_results_hint")}</p>
         </div>
       )}
     </div>

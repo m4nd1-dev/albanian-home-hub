@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Plus, Trash2, Loader2, Shield, Pencil } from "lucide-react";
 
@@ -14,6 +15,7 @@ interface UserWithRole {
 
 const AdminUsers = () => {
   const { role, user: currentUser } = useAuth();
+  const { t } = useLanguage();
   const [users, setUsers] = useState<UserWithRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
@@ -44,17 +46,13 @@ const AdminUsers = () => {
   useEffect(() => { fetchUsers(); }, []);
 
   if (role !== "admin") {
-    return <div className="text-muted-foreground">Nuk keni akses.</div>;
+    return <div className="text-muted-foreground">{t("admin_no_access")}</div>;
   }
-
-
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdding(true);
 
-    // Note: Creating auth users from client-side requires an edge function for production
-    // For now, users should be created via Supabase dashboard and roles assigned here
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: newUser.email,
       password: newUser.password,
@@ -62,7 +60,7 @@ const AdminUsers = () => {
     });
 
     if (authError || !authData.user) {
-      toast.error(authError?.message || "Gabim gjatë krijimit");
+      toast.error(authError?.message || t("admin_create_error"));
       setAdding(false);
       return;
     }
@@ -74,7 +72,7 @@ const AdminUsers = () => {
 
     if (roleError) toast.error(roleError.message);
     else {
-      toast.success("Përdoruesi u shtua!");
+      toast.success(t("admin_user_added"));
       setShowAdd(false);
       setNewUser({ email: "", password: "", full_name: "", role: "editor" });
       fetchUsers();
@@ -83,46 +81,46 @@ const AdminUsers = () => {
   };
 
   const handleDeleteRole = async (roleId: string) => {
-    if (!confirm("Jeni i sigurt?")) return;
+    if (!confirm(t("admin_confirm_remove"))) return;
     const { error } = await supabase.from("user_roles").delete().eq("id", roleId);
     if (error) toast.error(error.message);
-    else { toast.success("Roli u hoq!"); fetchUsers(); }
+    else { toast.success(t("admin_role_removed")); fetchUsers(); }
   };
 
-  if (loading) return <div className="text-muted-foreground">Duke ngarkuar...</div>;
+  if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
 
   const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent";
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold text-foreground">Përdoruesit</h1>
+        <h1 className="font-display text-2xl font-bold text-foreground">{t("admin_users")}</h1>
         <button
           onClick={() => setShowAdd(!showAdd)}
           className="h-9 px-4 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2"
         >
-          <Plus className="w-4 h-4" /> Shto Përdorues
+          <Plus className="w-4 h-4" /> {t("admin_add_user")}
         </button>
       </div>
 
       {showAdd && (
         <form onSubmit={handleAddUser} className="bg-card border border-border rounded-xl p-5 mb-6 space-y-4">
-          <h2 className="font-display text-base font-semibold text-foreground">Përdorues i Ri</h2>
+          <h2 className="font-display text-base font-semibold text-foreground">{t("admin_new_user")}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">Emri</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_name")}</label>
               <input required value={newUser.full_name} onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">Email</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">{t("form_email")}</label>
               <input required type="email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">Fjalëkalimi</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_password")}</label>
               <input required type="password" minLength={6} value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">Roli</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_role")}</label>
               <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value as "admin" | "editor" })} className={inputClass}>
                 <option value="editor">Editor</option>
                 <option value="admin">Admin</option>
@@ -132,7 +130,7 @@ const AdminUsers = () => {
           <button type="submit" disabled={adding}
             className="h-9 px-6 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50">
             {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-            Krijo
+            {t("admin_create")}
           </button>
         </form>
       )}
@@ -141,10 +139,10 @@ const AdminUsers = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left">
-              <th className="px-4 py-3 text-muted-foreground font-medium">Emri</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">ID</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Roli</th>
-              <th className="px-4 py-3 text-muted-foreground font-medium">Veprime</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_name")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_id_col")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_role")}</th>
+              <th className="px-4 py-3 text-muted-foreground font-medium">{t("admin_actions_col")}</th>
             </tr>
           </thead>
           <tbody>
@@ -170,7 +168,7 @@ const AdminUsers = () => {
               </tr>
             ))}
             {users.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Nuk ka përdorues me role.</td></tr>
+              <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">{t("admin_no_users")}</td></tr>
             )}
           </tbody>
         </table>
