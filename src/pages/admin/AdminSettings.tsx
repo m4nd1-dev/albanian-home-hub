@@ -164,7 +164,7 @@ const AdminSettings = () => {
     }
 
     setSaving(null);
-    toast.success(t("form_updated"));
+    toast.success(t("settings_saved"));
   };
 
   if (loading) {
