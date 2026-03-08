@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
 import { motion } from "framer-motion";
-import { Property, formatPrice, getDiscountPercent } from "@/data/properties";
+import { PropertyDisplay, formatPrice, getDiscountPercent } from "@/data/properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PropertyCardProps {
-  property: Property;
+  property: PropertyDisplay;
   index?: number;
 }
 
@@ -23,7 +23,7 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
         <div className="bg-card rounded-xl overflow-hidden border border-border shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300">
           <div className="relative aspect-[4/3] overflow-hidden">
             <img
-              src={property.photos[0]}
+              src={property.photos[0] || "/placeholder.svg"}
               alt={property.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"

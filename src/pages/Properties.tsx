@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import PropertyCard from "@/components/PropertyCard";
 import FilterBar from "@/components/FilterBar";
-import { getActive } from "@/data/properties";
+import { useActiveProperties } from "@/hooks/use-properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Properties = () => {
@@ -13,8 +13,10 @@ const Properties = () => {
   const [maxPrice, setMaxPrice] = useState(500000);
   const { t } = useLanguage();
 
+  const { data: properties = [], isLoading } = useActiveProperties();
+
   const filtered = useMemo(() => {
-    let list = getActive();
+    let list = [...properties];
 
     if (search) {
       const q = search.toLowerCase();
@@ -41,7 +43,7 @@ const Properties = () => {
     });
 
     return list;
-  }, [search, type, sort, maxPrice]);
+  }, [properties, search, type, sort, maxPrice]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -55,7 +57,13 @@ const Properties = () => {
         maxPrice={maxPrice} onMaxPriceChange={setMaxPrice}
       />
 
-      {filtered.length > 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="bg-card rounded-xl border border-border animate-pulse aspect-[3/4]" />
+          ))}
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((p, i) => (
             <PropertyCard key={p.id} property={p} index={i} />
