@@ -12,6 +12,7 @@ const AdminLayout = () => {
     { to: "/admin", label: t("admin_dashboard"), icon: Home, end: true },
     { to: "/admin/properties", label: t("admin_properties"), icon: List },
     { to: "/admin/users", label: t("admin_users"), icon: Users, adminOnly: true },
+    { to: "/admin/settings", label: t("admin_settings"), icon: Settings },
   ];
 
   const isActive = (path: string, end?: boolean) =>

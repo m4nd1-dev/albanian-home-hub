@@ -45,6 +45,7 @@ const App = () => (
                   <Route path="/admin/properties" element={<AdminProperties />} />
                   <Route path="/admin/properties/:id" element={<PropertyForm />} />
                   <Route path="/admin/users" element={<AdminUsers />} />
+                  <Route path="/admin/settings" element={<AdminSettings />} />
                 </Route>
               </Route>
 
