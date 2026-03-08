@@ -213,7 +213,6 @@ export const translations = {
   settings_default_type: { sq: "Tipi i Parazgjedhur", en: "Default Type" },
   settings_currency: { sq: "Monedha", en: "Currency" },
   settings_price_label: { sq: "Simboli i Çmimit", en: "Price Symbol" },
-  type_apartment: { sq: "Apartament", en: "Apartment" },
   type_house: { sq: "Shtëpi", en: "House" },
   type_villa: { sq: "Vilë", en: "Villa" },
   type_land: { sq: "Tokë", en: "Land" },
