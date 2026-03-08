@@ -46,27 +46,8 @@ const AdminUsers = () => {
   if (role !== "admin") {
     return <div className="text-muted-foreground">Nuk keni akses.</div>;
   }
-    const { data: roles } = await supabase.from("user_roles").select("*");
-    const { data: profiles } = await supabase.from("profiles").select("*");
 
-    if (!roles) { setLoading(false); return; }
 
-    const userList: UserWithRole[] = roles.map((r) => {
-      const profile = profiles?.find((p) => p.user_id === r.user_id);
-      return {
-        id: r.user_id,
-        email: "", // We'll display user_id since we can't access auth.users directly
-        full_name: profile?.full_name ?? null,
-        role: r.role,
-        role_id: r.id,
-      };
-    });
-
-    setUsers(userList);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchUsers(); }, []);
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
