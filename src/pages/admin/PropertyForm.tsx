@@ -252,6 +252,11 @@ const PropertyForm = () => {
               <input type="number" min={0} value={form.price_discounted ?? ""} onChange={(e) => setForm({ ...form, price_discounted: e.target.value ? +e.target.value : null })} className={inputClass} />
             </div>
           </div>
+          <div>
+            <label className={labelClass}>Google Maps URL</label>
+            <input type="url" value={form.google_maps_url} onChange={(e) => setForm({ ...form, google_maps_url: e.target.value })} className={inputClass} placeholder="https://www.google.com/maps/embed?pb=..." />
+            <p className="text-xs text-muted-foreground mt-1">Paste the Google Maps embed or share URL for this property</p>
+          </div>
           <div className="flex items-center gap-3 pt-1">
             <Switch checked={form.is_featured} onCheckedChange={(checked) => setForm({ ...form, is_featured: checked })} />
             <div className="flex items-center gap-1.5 text-sm text-foreground">
