@@ -113,11 +113,11 @@ const PropertyForm = () => {
     };
 
     if (isEdit) {
-      const { error } = await supabase.from("properties").update(payload).eq("id", id);
+      const { error } = await supabase.from("properties").update(payload as any).eq("id", id);
       if (error) toast.error(error.message);
       else { toast.success(t("form_updated")); navigate("/admin/properties"); }
     } else {
-      const { error } = await supabase.from("properties").insert(payload);
+      const { error } = await supabase.from("properties").insert(payload as any);
       if (error) toast.error(error.message);
       else { toast.success(t("form_added")); navigate("/admin/properties"); }
     }
