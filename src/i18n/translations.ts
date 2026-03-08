@@ -190,6 +190,32 @@ export const translations = {
   amenity_ac: { sq: "Klima", en: "AC" },
   amenity_storage: { sq: "Depo", en: "Storage" },
   amenity_renovated: { sq: "Rinovuar", en: "Renovated" },
+
+  // Settings
+  admin_settings: { sq: "Cilësimet", en: "Settings" },
+  settings_subtitle: { sq: "Menaxho cilësimet e faqes dhe profilit", en: "Manage site and profile settings" },
+  settings_site: { sq: "Faqja", en: "Site" },
+  settings_profile: { sq: "Profili", en: "Profile" },
+  settings_property_defaults: { sq: "Parazgjedhjet e Pronave", en: "Property Defaults" },
+  settings_site_desc: { sq: "Cilësimet e përgjithshme të faqes", en: "General site configuration" },
+  settings_site_name: { sq: "Emri i Faqes", en: "Site Name" },
+  settings_contact_info: { sq: "Informacioni i Kontaktit", en: "Contact Information" },
+  settings_email: { sq: "Email", en: "Email" },
+  settings_phone: { sq: "Telefon", en: "Phone" },
+  settings_social: { sq: "Rrjetet Sociale", en: "Social Media" },
+  settings_profile_desc: { sq: "Përditëso profilin dhe fjalëkalimin", en: "Update your profile and password" },
+  settings_full_name: { sq: "Emri i Plotë", en: "Full Name" },
+  settings_change_password: { sq: "Ndrysho Fjalëkalimin", en: "Change Password" },
+  settings_new_password: { sq: "Fjalëkalimi i Ri", en: "New Password" },
+  settings_confirm_password: { sq: "Konfirmo Fjalëkalimin", en: "Confirm Password" },
+  settings_property_defaults_desc: { sq: "Vlerat e parazgjedhura për pronat e reja", en: "Default values for new properties" },
+  settings_default_status: { sq: "Statusi i Parazgjedhur", en: "Default Status" },
+  settings_default_type: { sq: "Tipi i Parazgjedhur", en: "Default Type" },
+  settings_currency: { sq: "Monedha", en: "Currency" },
+  settings_price_label: { sq: "Simboli i Çmimit", en: "Price Symbol" },
+  type_house: { sq: "Shtëpi", en: "House" },
+  type_villa: { sq: "Vilë", en: "Villa" },
+  type_land: { sq: "Tokë", en: "Land" },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

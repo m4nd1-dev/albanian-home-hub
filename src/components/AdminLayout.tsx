@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2, Home, List, Users, LogOut } from "lucide-react";
+import { Building2, Home, List, Users, LogOut, Settings } from "lucide-react";
 
 const AdminLayout = () => {
   const { role, signOut, user } = useAuth();
@@ -12,6 +12,7 @@ const AdminLayout = () => {
     { to: "/admin", label: t("admin_dashboard"), icon: Home, end: true },
     { to: "/admin/properties", label: t("admin_properties"), icon: List },
     { to: "/admin/users", label: t("admin_users"), icon: Users, adminOnly: true },
+    { to: "/admin/settings", label: t("admin_settings"), icon: Settings },
   ];
 
   const isActive = (path: string, end?: boolean) =>
