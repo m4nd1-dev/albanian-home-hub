@@ -53,25 +53,18 @@ const AdminUsers = () => {
     e.preventDefault();
     setAdding(true);
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: newUser.email,
-      password: newUser.password,
-      options: { data: { full_name: newUser.full_name } },
+    const { data, error } = await supabase.functions.invoke("admin-create-user", {
+      body: {
+        email: newUser.email,
+        password: newUser.password,
+        full_name: newUser.full_name,
+        role: newUser.role,
+      },
     });
 
-    if (authError || !authData.user) {
-      toast.error(authError?.message || t("admin_create_error"));
-      setAdding(false);
-      return;
-    }
-
-    const { error: roleError } = await supabase.from("user_roles").insert({
-      user_id: authData.user.id,
-      role: newUser.role,
-    });
-
-    if (roleError) toast.error(roleError.message);
-    else {
+    if (error || data?.error) {
+      toast.error(data?.error || error?.message || t("admin_create_error"));
+    } else {
       toast.success(t("admin_user_added"));
       setShowAdd(false);
       setNewUser({ email: "", password: "", full_name: "", role: "editor" });
