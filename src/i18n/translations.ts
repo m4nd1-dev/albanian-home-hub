@@ -173,6 +173,7 @@ export const translations = {
   form_add_btn: { sq: "Shto Pronën", en: "Add Property" },
   form_updated: { sq: "Prona u përditësua!", en: "Property updated!" },
   form_added: { sq: "Prona u shtua!", en: "Property added!" },
+  settings_saved: { sq: "Ndryshimet u ruajtën!", en: "Changes saved!" },
 
   // Amenities
   amenity_balcony: { sq: "Ballkon", en: "Balcony" },
