@@ -57,6 +57,7 @@ const PropertyForm = () => {
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
         virtual_tour_url: data.virtual_tour_url || "",
+        google_maps_url: (data as any).google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
       });
       setLoading(false);
