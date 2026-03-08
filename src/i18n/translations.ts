@@ -1,6 +1,9 @@
 export type Locale = "sq" | "en";
 
 export const translations = {
+  // Map
+  map_title: { sq: "Vendndodhja në Hartë", en: "Location on Map" },
+
   // Navbar
   nav_home: { sq: "Kryefaqja", en: "Home" },
   nav_properties: { sq: "Pronat", en: "Properties" },

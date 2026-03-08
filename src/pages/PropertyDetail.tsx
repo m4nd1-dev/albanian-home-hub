@@ -94,6 +94,21 @@ const PropertyDetail = () => {
                 );
               })}
             </div>
+
+            {/* Google Maps Embed */}
+            <h3 className="font-display text-lg font-semibold text-foreground mb-3">{t("map_title")}</h3>
+            <div className="rounded-xl overflow-hidden border border-border mb-6">
+              <iframe
+                title="Property Location"
+                width="100%"
+                height="300"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
+                allowFullScreen
+              />
+            </div>
           </div>
         </div>
 
