@@ -24,6 +24,7 @@ export interface PropertyDisplay {
   status: string;
   viewsCount: number;
   createdAt: string;
+  googleMapsUrl?: string | null;
 }
 
 // Convert DB row to display format
