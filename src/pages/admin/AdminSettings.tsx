@@ -1,0 +1,374 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { toast } from "sonner";
+import { motion } from "framer-motion";
+import { Settings, Globe, User, Building2, Save, Loader2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+
+interface SiteSettings {
+  site_name: string;
+  contact_email: string;
+  contact_phone: string;
+  address: string;
+  facebook_url: string;
+  instagram_url: string;
+  whatsapp_number: string;
+}
+
+interface PropertyDefaults {
+  default_status: string;
+  default_type: string;
+  currency: string;
+  price_label: string;
+}
+
+interface ProfileData {
+  full_name: string;
+  email: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+const sectionAnim = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
+};
+
+const AdminSettings = () => {
+  const { user, role } = useAuth();
+  const { t } = useLanguage();
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState<string | null>(null);
+
+  const [site, setSite] = useState<SiteSettings>({
+    site_name: "Apro",
+    contact_email: "",
+    contact_phone: "",
+    address: "",
+    facebook_url: "",
+    instagram_url: "",
+    whatsapp_number: "",
+  });
+
+  const [propDefaults, setPropDefaults] = useState<PropertyDefaults>({
+    default_status: "active",
+    default_type: "apartment",
+    currency: "EUR",
+    price_label: "€",
+  });
+
+  const [profile, setProfile] = useState<ProfileData>({
+    full_name: "",
+    email: "",
+    new_password: "",
+    confirm_password: "",
+  });
+
+  useEffect(() => {
+    const load = async () => {
+      const { data: settings } = await supabase
+        .from("site_settings")
+        .select("key, value");
+
+      if (settings) {
+        const siteRow = settings.find((s) => s.key === "site");
+        const propRow = settings.find((s) => s.key === "property_defaults");
+        if (siteRow) setSite(siteRow.value as unknown as SiteSettings);
+        if (propRow) setPropDefaults(propRow.value as unknown as PropertyDefaults);
+      }
+
+      // Load profile
+      if (user) {
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        setProfile((p) => ({
+          ...p,
+          full_name: profileData?.full_name ?? "",
+          email: user.email ?? "",
+        }));
+      }
+
+      setLoading(false);
+    };
+    load();
+  }, [user]);
+
+  const saveSite = async () => {
+    setSaving("site");
+    const { error } = await supabase
+      .from("site_settings")
+      .update({ value: site as unknown as Record<string, unknown>, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .eq("key", "site");
+    setSaving(null);
+    if (error) toast.error(error.message);
+    else toast.success(t("form_updated"));
+  };
+
+  const savePropDefaults = async () => {
+    setSaving("prop");
+    const { error } = await supabase
+      .from("site_settings")
+      .update({ value: propDefaults as unknown as Record<string, unknown>, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .eq("key", "property_defaults");
+    setSaving(null);
+    if (error) toast.error(error.message);
+    else toast.success(t("form_updated"));
+  };
+
+  const saveProfile = async () => {
+    setSaving("profile");
+
+    // Update name
+    const { error: nameErr } = await supabase
+      .from("profiles")
+      .update({ full_name: profile.full_name })
+      .eq("user_id", user!.id);
+
+    if (nameErr) {
+      toast.error(nameErr.message);
+      setSaving(null);
+      return;
+    }
+
+    // Update password if provided
+    if (profile.new_password) {
+      if (profile.new_password !== profile.confirm_password) {
+        toast.error("Passwords do not match");
+        setSaving(null);
+        return;
+      }
+      if (profile.new_password.length < 6) {
+        toast.error("Password must be at least 6 characters");
+        setSaving(null);
+        return;
+      }
+      const { error: pwErr } = await supabase.auth.updateUser({ password: profile.new_password });
+      if (pwErr) {
+        toast.error(pwErr.message);
+        setSaving(null);
+        return;
+      }
+      setProfile((p) => ({ ...p, new_password: "", confirm_password: "" }));
+    }
+
+    setSaving(null);
+    toast.success(t("form_updated"));
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  const isAdmin = role === "admin";
+
+  const InputField = ({
+    label,
+    value,
+    onChange,
+    type = "text",
+    placeholder = "",
+    disabled = false,
+  }: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    type?: string;
+    placeholder?: string;
+    disabled?: boolean;
+  }) => (
+    <div className="space-y-1.5">
+      <Label className="text-sm font-medium">{label}</Label>
+      <Input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        disabled={disabled}
+      />
+    </div>
+  );
+
+  return (
+    <motion.div initial="hidden" animate="visible" variants={sectionAnim} className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+          <Settings className="w-5 h-5 text-accent" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-display font-bold text-foreground">
+            {t("admin_settings")}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t("settings_subtitle")}</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="site" className="space-y-4">
+        <TabsList className="bg-muted/50">
+          <TabsTrigger value="site" className="gap-1.5">
+            <Globe className="w-3.5 h-3.5" />
+            {t("settings_site")}
+          </TabsTrigger>
+          <TabsTrigger value="profile" className="gap-1.5">
+            <User className="w-3.5 h-3.5" />
+            {t("settings_profile")}
+          </TabsTrigger>
+          <TabsTrigger value="property" className="gap-1.5">
+            <Building2 className="w-3.5 h-3.5" />
+            {t("settings_property_defaults")}
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Site Settings */}
+        <TabsContent value="site">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">{t("settings_site")}</CardTitle>
+              <CardDescription>{t("settings_site_desc")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <InputField label={t("settings_site_name")} value={site.site_name} onChange={(v) => setSite({ ...site, site_name: v })} disabled={!isAdmin} />
+              
+              <Separator />
+              <p className="text-sm font-medium text-muted-foreground">{t("settings_contact_info")}</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField label={t("settings_email")} value={site.contact_email} onChange={(v) => setSite({ ...site, contact_email: v })} type="email" disabled={!isAdmin} />
+                <InputField label={t("settings_phone")} value={site.contact_phone} onChange={(v) => setSite({ ...site, contact_phone: v })} disabled={!isAdmin} />
+              </div>
+              <InputField label={t("form_address_label")} value={site.address} onChange={(v) => setSite({ ...site, address: v })} disabled={!isAdmin} />
+
+              <Separator />
+              <p className="text-sm font-medium text-muted-foreground">{t("settings_social")}</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField label="Facebook" value={site.facebook_url} onChange={(v) => setSite({ ...site, facebook_url: v })} placeholder="https://facebook.com/..." disabled={!isAdmin} />
+                <InputField label="Instagram" value={site.instagram_url} onChange={(v) => setSite({ ...site, instagram_url: v })} placeholder="https://instagram.com/..." disabled={!isAdmin} />
+              </div>
+              <InputField label="WhatsApp" value={site.whatsapp_number} onChange={(v) => setSite({ ...site, whatsapp_number: v })} placeholder="+355..." disabled={!isAdmin} />
+
+              {isAdmin && (
+                <div className="pt-2">
+                  <Button onClick={saveSite} disabled={saving === "site"}>
+                    {saving === "site" ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Save className="w-4 h-4 mr-1.5" />}
+                    {t("form_save")}
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Profile */}
+        <TabsContent value="profile">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">{t("settings_profile")}</CardTitle>
+              <CardDescription>{t("settings_profile_desc")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <InputField label={t("settings_full_name")} value={profile.full_name} onChange={(v) => setProfile({ ...profile, full_name: v })} />
+              <InputField label={t("settings_email")} value={profile.email} onChange={() => {}} disabled />
+
+              <Separator />
+              <p className="text-sm font-medium text-muted-foreground">{t("settings_change_password")}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField label={t("settings_new_password")} value={profile.new_password} onChange={(v) => setProfile({ ...profile, new_password: v })} type="password" />
+                <InputField label={t("settings_confirm_password")} value={profile.confirm_password} onChange={(v) => setProfile({ ...profile, confirm_password: v })} type="password" />
+              </div>
+
+              <div className="pt-2">
+                <Button onClick={saveProfile} disabled={saving === "profile"}>
+                  {saving === "profile" ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Save className="w-4 h-4 mr-1.5" />}
+                  {t("form_save")}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Property Defaults */}
+        <TabsContent value="property">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">{t("settings_property_defaults")}</CardTitle>
+              <CardDescription>{t("settings_property_defaults_desc")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">{t("settings_default_status")}</Label>
+                  <Select value={propDefaults.default_status} onValueChange={(v) => setPropDefaults({ ...propDefaults, default_status: v })} disabled={!isAdmin}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">{t("admin_active")}</SelectItem>
+                      <SelectItem value="sold">{t("admin_sold")}</SelectItem>
+                      <SelectItem value="archived">{t("admin_archived")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">{t("settings_default_type")}</Label>
+                  <Select value={propDefaults.default_type} onValueChange={(v) => setPropDefaults({ ...propDefaults, default_type: v })} disabled={!isAdmin}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="apartment">{t("type_apartment")}</SelectItem>
+                      <SelectItem value="house">{t("type_house")}</SelectItem>
+                      <SelectItem value="villa">{t("type_villa")}</SelectItem>
+                      <SelectItem value="land">{t("type_land")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">{t("settings_currency")}</Label>
+                  <Select value={propDefaults.currency} onValueChange={(v) => {
+                    const labels: Record<string, string> = { EUR: "€", USD: "$", ALL: "L" };
+                    setPropDefaults({ ...propDefaults, currency: v, price_label: labels[v] || v });
+                  }} disabled={!isAdmin}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="EUR">EUR (€)</SelectItem>
+                      <SelectItem value="USD">USD ($)</SelectItem>
+                      <SelectItem value="ALL">ALL (L)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <InputField label={t("settings_price_label")} value={propDefaults.price_label} onChange={(v) => setPropDefaults({ ...propDefaults, price_label: v })} disabled={!isAdmin} />
+              </div>
+
+              {isAdmin && (
+                <div className="pt-2">
+                  <Button onClick={savePropDefaults} disabled={saving === "prop"}>
+                    {saving === "prop" ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Save className="w-4 h-4 mr-1.5" />}
+                    {t("form_save")}
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </motion.div>
+  );
+};
+
+export default AdminSettings;
