@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2, Home, List, Users, LogOut } from "lucide-react";
+import { Building2, Home, List, Users, LogOut, Settings } from "lucide-react";
 
 const AdminLayout = () => {
   const { role, signOut, user } = useAuth();
