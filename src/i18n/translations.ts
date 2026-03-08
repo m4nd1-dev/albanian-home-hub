@@ -52,6 +52,7 @@ export const translations = {
   filter_price_desc: { sq: "Çmimi: Lartë → Ulët", en: "Price: High → Low" },
   filter_newest: { sq: "Më të rejat", en: "Newest" },
   filter_largest: { sq: "Më të mëdhatë", en: "Largest" },
+  filter_most_viewed: { sq: "Më të shikuarat", en: "Most Viewed" },
   filter_no_limit: { sq: "Pa limit", en: "No limit" },
 
   // Property Card

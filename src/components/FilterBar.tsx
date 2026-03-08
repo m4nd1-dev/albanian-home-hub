@@ -52,6 +52,7 @@ const FilterBar = ({
         <option value="price-desc">{t("filter_price_desc")}</option>
         <option value="newest">{t("filter_newest")}</option>
         <option value="largest">{t("filter_largest")}</option>
+        <option value="most-viewed">{t("filter_most_viewed")}</option>
       </select>
 
       <div className="flex items-center gap-2">
