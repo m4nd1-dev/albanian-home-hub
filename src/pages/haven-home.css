@@ -1,0 +1,1329 @@
+/* Haven home page styles, scoped under .haven-home to avoid global collisions */
+
+.haven-home,
+.haven-shell {
+  font-family: "Jost", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: #fdfaf5;
+  color: #1a1710;
+}
+
+.haven-home *,
+.haven-home *::before,
+.haven-home *::after,
+.haven-shell *,
+.haven-shell *::before,
+.haven-shell *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.haven-home,
+.haven-shell {
+  --ink: #1a1710;
+  --cream: #f5f0e8;
+  --sand: #e8dfd0;
+  --gold: #c8a96e;
+  --gold-light: #e4cfa0;
+  --warm-gray: #8a8070;
+  --white: #fdfaf5;
+}
+
+.haven-home a {
+  text-decoration: none;
+}
+
+/* NAV */
+.haven-home nav.haven-nav {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 56px;
+  background: rgba(253, 250, 245, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(200, 169, 110, 0.18);
+}
+
+.haven-home .nav-logo {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.haven-home .nav-logo span {
+  color: var(--gold);
+}
+
+.haven-home .nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+
+.haven-home .nav-links a {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.haven-home .nav-links a:hover,
+.haven-home .nav-links a.active {
+  color: var(--gold);
+}
+
+.haven-home .nav-cta {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 11px 26px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.haven-home .nav-cta:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+/* HERO */
+.haven-home .hero {
+  min-height: calc(100vh - 82px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+.haven-home .hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 52px 60px 72px;
+}
+
+.haven-home .eyebrow {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.haven-home .eyebrow::before {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.haven-home .hero-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(48px, 5.5vw, 82px);
+  font-weight: 300;
+  line-height: 1.05;
+  margin-bottom: 28px;
+}
+
+.haven-home .hero-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.haven-home .hero-sub {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.85;
+  color: var(--warm-gray);
+  max-width: 380px;
+  margin-bottom: 44px;
+}
+
+.haven-home .search-bar {
+  background: var(--white);
+  border: 1px solid var(--sand);
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07);
+  max-width: 520px;
+  margin-bottom: 48px;
+}
+
+.haven-home .search-input {
+  flex: 1;
+  padding: 11px 16px;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.haven-home .search-input::placeholder {
+  color: var(--warm-gray);
+}
+
+.haven-home .sdiv {
+  width: 1px;
+  height: 22px;
+  background: var(--sand);
+}
+
+.haven-home .search-select {
+  padding: 11px 14px;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  background: transparent;
+  color: var(--warm-gray);
+  cursor: pointer;
+}
+
+.haven-home .search-btn {
+  background: var(--gold);
+  border: none;
+  padding: 13px 20px;
+  color: var(--white);
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.3s;
+}
+
+.haven-home .search-btn:hover {
+  background: var(--ink);
+}
+
+.haven-home .hero-stats {
+  display: flex;
+  gap: 44px;
+  padding-top: 36px;
+  border-top: 1px solid var(--sand);
+}
+
+.haven-home .stat-num {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 34px;
+  font-weight: 300;
+  display: block;
+  line-height: 1;
+}
+
+.haven-home .stat-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  margin-top: 5px;
+  display: block;
+}
+
+.haven-home .hero-right {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #d4c5a9, #b8a888, #8a7560);
+}
+
+.haven-home .hero-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, rgba(26, 23, 16, 0.35));
+}
+
+.haven-home .hero-illustration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.haven-home .house-svg {
+  width: 62%;
+  max-width: 400px;
+  opacity: 0.12;
+}
+
+.haven-home .hero-card {
+  position: absolute;
+  bottom: 44px;
+  left: -24px;
+  background: var(--white);
+  padding: 22px 26px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.13);
+  min-width: 210px;
+}
+
+.haven-home .hc-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.haven-home .hc-name {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 19px;
+  margin: 5px 0 4px;
+}
+
+.haven-home .hc-price {
+  font-size: 13px;
+  color: var(--warm-gray);
+  font-weight: 300;
+}
+
+.haven-home .hc-price strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* MARQUEE */
+.haven-home .marquee-wrap {
+  background: var(--ink);
+  overflow: hidden;
+  padding: 16px 0;
+}
+
+.haven-home .marquee-track {
+  display: flex;
+  gap: 56px;
+  width: max-content;
+  animation: haven-marquee 24s linear infinite;
+}
+
+.haven-home .marquee-item {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.haven-home .marquee-item::after {
+  content: "◆";
+  font-size: 7px;
+  opacity: 0.5;
+}
+
+/* SECTIONS */
+.haven-home .section {
+  padding: 100px 72px;
+}
+
+/* Generic shell for inner pages (listings, contact) that reuse Haven system */
+.haven-shell {
+  padding: 80px 72px;
+}
+
+.haven-shell-header {
+  margin-bottom: 32px;
+}
+
+.haven-shell .eyebrow {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.haven-shell .eyebrow::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.haven-shell .page-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.haven-shell .results-count {
+  font-size: 12px;
+  color: var(--warm-gray);
+  margin-top: 10px;
+  letter-spacing: 0.08em;
+}
+
+.haven-shell .filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.haven-shell .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.haven-shell .filter-label,
+.filter-label {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+}
+
+.haven-shell .filter-input,
+.haven-shell .filter-select,
+.filter-input,
+.filter-select {
+  padding: 10px 14px;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  min-width: 140px;
+  border-radius: 2px;
+  transition: border-color 0.3s;
+}
+
+.haven-shell .filter-input:focus,
+.haven-shell .filter-select:focus,
+.filter-input:focus,
+.filter-select:focus {
+  border-color: var(--gold);
+}
+
+.haven-shell .filter-reset,
+.filter-reset {
+  align-self: flex-end;
+  padding: 10px 20px;
+  background: none;
+  border: 1px solid var(--sand);
+  color: var(--warm-gray);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.haven-shell .filter-reset:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.listings-main {
+  padding-top: 100px;
+}
+
+.list-card {
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.list-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(26, 23, 16, 0.1);
+}
+
+.list-card-img {
+  position: relative;
+  height: 240px;
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.list-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.list-card:hover .list-card-img img {
+  transform: scale(1.04);
+}
+
+.list-card-name {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.list-card-location {
+  font-size: 12px;
+  color: var(--warm-gray);
+  margin-bottom: 12px;
+}
+
+.list-card-price {
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--gold);
+  margin-top: 6px;
+}
+
+.haven-shell .empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--warm-gray);
+}
+
+.haven-shell .empty-state-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.haven-shell .empty-state-sub {
+  font-size: 13px;
+}
+
+.haven-home .section-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 56px;
+}
+
+.haven-home .section-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.haven-home .section-title em {
+  font-style: italic;
+}
+
+.haven-home .see-all {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.3s;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.haven-home .see-all::after {
+  content: "→";
+}
+
+.haven-home .see-all:hover {
+  color: var(--gold);
+}
+
+/* PROPERTY GRID */
+.haven-home .prop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.haven-home .prop-card {
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
+
+.haven-home .prop-card:hover {
+  transform: translateY(-5px);
+}
+
+.haven-home .prop-img {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 18px;
+}
+
+.haven-home .prop-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 23, 16, 0.15);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.haven-home .prop-card:hover .prop-img::after {
+  opacity: 1;
+}
+
+.haven-home .prop-thumb {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.haven-home .prop-card:hover .prop-thumb {
+  transform: scale(1.04);
+}
+
+.haven-home .prop-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  background: var(--gold);
+  color: var(--white);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+}
+
+.haven-home .prop-badge.exclusive {
+  background: var(--ink);
+}
+
+.haven-home .prop-badge.sold {
+  background: var(--warm-gray);
+}
+
+.haven-home .prop-name {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 5px;
+}
+
+.haven-home .prop-loc {
+  font-size: 11px;
+  color: var(--warm-gray);
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.haven-home .prop-details {
+  display: flex;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sand);
+  align-items: center;
+}
+
+.haven-home .prop-detail {
+  font-size: 11px;
+  color: var(--warm-gray);
+}
+
+.haven-home .prop-price {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 19px;
+  margin-left: auto;
+  color: var(--ink);
+}
+
+/* HOW IT WORKS */
+.haven-home .how-section {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 100px 72px;
+}
+
+.haven-home .how-section .section-title {
+  color: var(--cream);
+}
+
+.haven-home .steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px;
+  margin-top: 64px;
+}
+
+.haven-home .step {
+  border-top: 1px solid rgba(200, 169, 110, 0.25);
+  padding-top: 28px;
+}
+
+.haven-home .step-num {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 58px;
+  font-weight: 300;
+  color: rgba(200, 169, 110, 0.2);
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.haven-home .step-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.haven-home .step-desc {
+  font-size: 12px;
+  line-height: 1.85;
+  color: rgba(245, 240, 232, 0.7);
+  font-weight: 300;
+}
+
+/* FOOTER */
+.haven-home footer.haven-footer {
+  background: var(--ink);
+  color: rgba(245, 240, 232, 0.5);
+  padding: 64px 72px 36px;
+}
+
+.haven-home .footer-top {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 56px;
+  margin-bottom: 52px;
+}
+
+.haven-home .footer-logo {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--cream);
+  display: block;
+  margin-bottom: 18px;
+}
+
+.haven-home .footer-logo span {
+  color: var(--gold);
+}
+
+.haven-home .footer-tagline {
+  font-size: 12px;
+  line-height: 1.85;
+  font-weight: 300;
+  max-width: 240px;
+}
+
+.haven-home .footer-col h4 {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.haven-home .footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.haven-home .footer-col a {
+  font-size: 12px;
+  color: rgba(245, 240, 232, 0.45);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.haven-home .footer-col a:hover {
+  color: var(--gold-light);
+}
+
+.haven-home .footer-bottom {
+  border-top: 1px solid rgba(200, 169, 110, 0.13);
+  padding-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+/* Swatches */
+.haven-home .swatch-1 {
+  background: linear-gradient(145deg, #d4c5a9, #a89880, #7a6e5f);
+}
+
+.haven-home .swatch-2 {
+  background: linear-gradient(145deg, #b8c8c0, #8aa898, #607870);
+}
+
+.haven-home .swatch-3 {
+  background: linear-gradient(145deg, #c8bec8, #a898b8, #806880);
+}
+
+.listings-main {
+  padding-top: 100px;
+}
+
+.list-card {
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.list-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(26, 23, 16, 0.1);
+}
+
+.list-card-img {
+  position: relative;
+  height: 240px;
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.list-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.list-card:hover .list-card-img img {
+  transform: scale(1.04);
+}
+
+.list-card-name {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.list-card-location {
+  font-size: 12px;
+  color: var(--warm-gray);
+  margin-bottom: 12px;
+}
+
+.list-card-price {
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--gold);
+  margin-top: 6px;
+}
+
+/* CONTACT PAGE */
+.contact-main {
+  padding-top: 100px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: flex-start;
+}
+
+.contact-left-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.contact-block-label {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.contact-block-text {
+  font-size: 14px;
+  color: var(--warm-gray);
+  line-height: 1.7;
+}
+
+.contact-form-card {
+  background: var(--white);
+  border: 1px solid var(--sand);
+  box-shadow: 0 8px 40px rgba(26, 23, 16, 0.07);
+  border-radius: 4px;
+  padding: 48px;
+}
+
+.contact-form-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.contact-row {
+  margin-bottom: 16px;
+}
+
+.contact-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.contact-field {
+  margin-bottom: 16px;
+}
+
+.contact-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  margin-bottom: 6px;
+}
+
+.contact-input,
+.contact-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 2px;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.25s ease;
+}
+
+.contact-input:focus,
+.contact-textarea:focus {
+  border-color: var(--gold);
+}
+
+.contact-textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.contact-submit {
+  width: 100%;
+  border-radius: 0;
+  border: 1px solid var(--gold);
+  background: none;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 14px 40px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.contact-submit:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+@keyframes haven-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Property detail page (Haven) */
+.haven-home .detail-main {
+  padding: 100px 72px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.haven-home .detail-back {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--warm-gray);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  transition: color 0.3s;
+}
+
+.haven-home .detail-back:hover {
+  color: var(--gold);
+}
+
+.haven-home .detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 48px;
+  align-items: start;
+}
+
+.haven-home .detail-gallery {
+  aspect-ratio: 16/10;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--sand);
+}
+
+.haven-home .detail-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.haven-home .detail-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+}
+
+.haven-home .detail-thumb {
+  flex-shrink: 0;
+  width: 80px;
+  height: 64px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.3s, opacity 0.3s;
+  opacity: 0.7;
+}
+
+.haven-home .detail-thumb:hover {
+  opacity: 1;
+}
+
+.haven-home .detail-thumb.active {
+  border-color: var(--gold);
+  opacity: 1;
+}
+
+.haven-home .detail-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.haven-home .detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--warm-gray);
+  margin-bottom: 20px;
+}
+
+.haven-home .detail-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--cream);
+  border: 1px solid var(--sand);
+  border-radius: 2px;
+  color: var(--ink);
+}
+
+.haven-home .detail-meta-item svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.haven-home .detail-content .section-title {
+  margin-bottom: 24px;
+}
+
+.haven-home .detail-desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 32px;
+}
+
+.haven-home .detail-subtitle {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.haven-home .detail-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.haven-home .detail-amenity {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(196, 164, 98, 0.12);
+  padding: 8px 14px;
+  border-radius: 2px;
+}
+
+.haven-home .detail-iframe-wrap {
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--sand);
+  margin-bottom: 24px;
+}
+
+.haven-home .detail-iframe-wrap iframe {
+  display: block;
+  border: 0;
+}
+
+.haven-home .detail-sidebar {
+  position: sticky;
+  top: 100px;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: 2px;
+  padding: 32px;
+  box-shadow: 0 4px 24px rgba(26, 23, 16, 0.06);
+}
+
+.haven-home .detail-price {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.haven-home .detail-price-original {
+  font-size: 13px;
+  color: var(--warm-gray);
+  text-decoration: line-through;
+  margin-bottom: 4px;
+}
+
+.haven-home .detail-price-per-sqm {
+  font-size: 11px;
+  color: var(--warm-gray);
+  letter-spacing: 0.05em;
+}
+
+.haven-home .detail-inquiry-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.haven-home .detail-inquiry input,
+.haven-home .detail-inquiry textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: 2px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.haven-home .detail-inquiry input:focus,
+.haven-home .detail-inquiry textarea:focus {
+  border-color: var(--gold);
+}
+
+.haven-home .detail-inquiry textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.haven-home .detail-inquiry button[type="submit"] {
+  width: 100%;
+  padding: 14px 24px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--gold);
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 4px;
+}
+
+.haven-home .detail-inquiry button[type="submit"]:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+/* 404 / not found (Haven) */
+.haven-home .not-found-section {
+  padding: 120px 72px 160px;
+  text-align: center;
+}
+
+.haven-home .not-found-eyebrow {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.haven-home .not-found-title {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(48px, 6vw, 80px);
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.haven-home .not-found-message {
+  font-size: 15px;
+  color: var(--warm-gray);
+  margin-bottom: 32px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.haven-home .not-found-cta {
+  display: inline-block;
+  padding: 14px 28px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.haven-home .not-found-cta:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+@media (max-width: 900px) {
+  .haven-home nav.haven-nav {
+    padding: 18px 24px;
+  }
+
+  .haven-home .nav-links {
+    display: none;
+  }
+
+  .haven-home .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .haven-home .hero-right {
+    display: none;
+  }
+
+  .haven-home .section {
+    padding: 60px 24px;
+  }
+
+  .haven-home .prop-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .haven-home .how-section {
+    padding: 60px 24px;
+  }
+
+  .haven-home footer.haven-footer {
+    padding: 48px 24px 32px;
+  }
+
+  .haven-home .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .haven-home .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .haven-shell {
+    padding: 60px 24px;
+  }
+
+  .haven-shell .filters-bar {
+    flex-direction: column;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .haven-home .detail-main {
+    padding: 80px 24px 60px;
+  }
+
+  .haven-home .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .haven-home .detail-sidebar {
+    position: static;
+  }
+
+  .haven-home .not-found-section {
+    padding: 80px 24px 100px;
+  }
+}
+
