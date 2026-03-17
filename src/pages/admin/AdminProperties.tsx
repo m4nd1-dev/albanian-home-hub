@@ -29,7 +29,7 @@ const AdminProperties = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const fetchProperties = async () => {
-    const { data } = await supabase.from("properties").select("*").order("created_at", { ascending: false });
+    const { data } = await supabase.from("properties").select("*").is("deleted_at", null).order("created_at", { ascending: false });
     setProperties(data || []);
     setLoading(false);
   };
@@ -48,9 +48,22 @@ const AdminProperties = () => {
 
   const handleDelete = async () => {
     if (!deleteId) return;
-    const { error } = await supabase.from("properties").delete().eq("id", deleteId);
-    if (error) toast.error(error.message);
-    else {
+    const { data, error } = await supabase.functions.invoke("admin-properties", {
+      body: { action: "delete", id: deleteId },
+    });
+    if (data?.error || error) {
+      const now = new Date().toISOString();
+      const { error: updateError } = await supabase
+        .from("properties")
+        .update({ deleted_at: now, updated_at: now })
+        .eq("id", deleteId);
+      if (updateError) {
+        toast.error((data?.error as string) ?? error?.message ?? updateError.message ?? t("admin_deleted_error"));
+      } else {
+        toast.success(t("admin_deleted"));
+        fetchProperties();
+      }
+    } else {
       toast.success(t("admin_deleted"));
       fetchProperties();
     }
@@ -84,9 +97,9 @@ const AdminProperties = () => {
   const deleteTarget = properties.find((p) => p.id === deleteId);
 
   return (
-    <div>
+    <div className="max-w-3xl mx-auto pb-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h1 className="font-display text-2xl font-bold text-foreground">{t("admin_properties")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -102,17 +115,17 @@ const AdminProperties = () => {
       </div>
 
       {/* Search + Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-5">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-3 mb-5">
+        <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("filter_search")}
-            className="w-full h-10 pl-9 pr-3 rounded-lg bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
+            className="w-full h-10 pl-9 pr-3 rounded-lg bg-muted text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
           />
         </div>
-        <div className="flex items-center gap-1 bg-card border border-border rounded-lg p-1">
+        <div className="flex flex-wrap items-center gap-1 bg-card border border-border rounded-lg p-1">
           <button onClick={() => setStatusFilter("all")} className={statusBtnClass("all")}>
             {t("filter_all")} ({statusCounts.all})
           </button>
@@ -288,9 +301,10 @@ const AdminProperties = () => {
             ))}
           </AnimatePresence>
           {filtered.length === 0 && (
-            <div className="text-center py-12">
+            <div className="bg-card border border-border rounded-xl p-8 text-center">
               <Building2 className="w-10 h-10 mx-auto text-muted-foreground/40 mb-3" />
               <p className="text-muted-foreground font-medium">{t("admin_no_properties")}</p>
+              {search && <p className="text-xs text-muted-foreground mt-1">{t("no_results_hint")}</p>}
             </div>
           )}
         </div>

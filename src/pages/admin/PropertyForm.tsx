@@ -47,7 +47,7 @@ const PropertyForm = () => {
 
   useEffect(() => {
     if (!isEdit) return;
-    supabase.from("properties").select("*").eq("id", id).single().then(({ data, error }) => {
+    supabase.from("properties").select("*").eq("id", id).is("deleted_at", null).single().then(({ data, error }) => {
       if (error || !data) { navigate("/admin/properties"); return; }
       setForm({
         title: data.title, description: data.description, type: data.type,
@@ -100,10 +100,35 @@ const PropertyForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const trimmedTitle = form.title.trim();
+    const trimmedDescription = form.description.trim();
+    const trimmedLocation = form.location.trim();
+
+    if (!trimmedTitle) {
+      toast.error(t("form_title_label") + " is required.");
+      return;
+    }
+    if (!trimmedDescription) {
+      toast.error(t("form_desc_label") + " is required.");
+      return;
+    }
+    if (!trimmedLocation) {
+      toast.error(t("form_location_label") + " is required.");
+      return;
+    }
+    if (form.price_original < 0 || form.square_meters < 0 || form.rooms < 0 || form.bathrooms < 0) {
+      toast.error("Price, m², rooms, and bathrooms must be 0 or greater.");
+      return;
+    }
+
     setSaving(true);
 
     const payload = {
       ...form,
+      title: trimmedTitle,
+      description: trimmedDescription,
+      location: trimmedLocation,
       price_discounted: form.price_discounted || null,
       floor: form.floor || null,
       total_floors: form.total_floors || null,
@@ -112,21 +137,58 @@ const PropertyForm = () => {
       created_by: user?.id,
     };
 
-    if (isEdit) {
-      const { error } = await supabase.from("properties").update(payload as any).eq("id", id);
-      if (error) toast.error(error.message);
-      else { toast.success(t("form_updated")); navigate("/admin/properties"); }
-    } else {
-      const { error } = await supabase.from("properties").insert(payload as any);
-      if (error) toast.error(error.message);
-      else { toast.success(t("form_added")); navigate("/admin/properties"); }
+    const tryFallback = async () => {
+      if (isEdit) {
+        const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
+        if (error) {
+          toast.error(error.message);
+        } else {
+          toast.success(t("form_updated"));
+          navigate("/admin/properties");
+        }
+      } else {
+        const { error } = await supabase.from("properties").insert(payload as Record<string, unknown>);
+        if (error) {
+          toast.error(error.message);
+        } else {
+          toast.success(t("form_added"));
+          navigate("/admin/properties");
+        }
+      }
+    };
+
+    try {
+      if (isEdit) {
+        const { data: res, error } = await supabase.functions.invoke("admin-properties", {
+          body: { action: "update", id, ...payload },
+        });
+        if (res?.error || error) {
+          await tryFallback();
+        } else {
+          toast.success(t("form_updated"));
+          navigate("/admin/properties");
+        }
+      } else {
+        const { data: res, error } = await supabase.functions.invoke("admin-properties", {
+          body: { action: "create", ...payload },
+        });
+        if (res?.error || error) {
+          await tryFallback();
+        } else {
+          toast.success(t("form_added"));
+          navigate("/admin/properties");
+        }
+      }
+    } catch {
+      await tryFallback();
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   if (loading) {
     return (
-      <div className="max-w-3xl space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-6 w-32" />
         <div className="bg-card border border-border rounded-xl p-5 space-y-4">
@@ -150,7 +212,7 @@ const PropertyForm = () => {
   const labelClass = "text-sm font-medium text-foreground mb-1.5 block";
 
   return (
-    <div className="max-w-3xl pb-8">
+    <div className="max-w-3xl mx-auto pb-8">
       {/* Back + Title */}
       <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }}>
         <button onClick={() => navigate("/admin/properties")} className="text-sm text-muted-foreground hover:text-accent mb-4 flex items-center gap-1.5 group transition-colors">
@@ -245,7 +307,7 @@ const PropertyForm = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t("form_price_original")} <span className="text-destructive">*</span></label>
-              <input required type="number" min={0} value={form.price_original} onChange={(e) => setForm({ ...form, price_original: +e.target.value })} className={inputClass} />
+              <input required type="number" min={0} step={1} value={form.price_original} onChange={(e) => setForm({ ...form, price_original: +e.target.value || 0 })} className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>{t("form_price_discount")}</label>

@@ -1,6 +1,7 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import HavenShell from "@/components/HavenShell";
 
 const NotFound = () => {
   const location = useLocation();
@@ -11,15 +12,16 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold text-foreground">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">{t("not_found_title")}</p>
-        <a href="/" className="text-accent underline hover:text-accent/90">
+    <HavenShell>
+      <section className="not-found-section">
+        <div className="not-found-eyebrow">Page not found</div>
+        <h1 className="not-found-title">404</h1>
+        <p className="not-found-message">{t("not_found_title")}</p>
+        <Link to="/" className="not-found-cta">
           {t("not_found_link")}
-        </a>
-      </div>
-    </div>
+        </Link>
+      </section>
+    </HavenShell>
   );
 };
 

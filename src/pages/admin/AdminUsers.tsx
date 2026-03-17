@@ -75,22 +75,24 @@ const AdminUsers = () => {
 
   const handleDeleteRole = async (roleId: string) => {
     if (!confirm(t("admin_confirm_remove"))) return;
-    const { error } = await supabase.from("user_roles").delete().eq("id", roleId);
-    if (error) toast.error(error.message);
+    const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+      body: { role_id: roleId },
+    });
+    if (error || data?.error) toast.error(data?.error ?? error?.message ?? t("admin_create_error"));
     else { toast.success(t("admin_role_removed")); fetchUsers(); }
   };
 
-  if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
+  if (loading) return <div className="max-w-3xl mx-auto text-muted-foreground">{t("admin_loading")}</div>;
 
-  const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent";
+  const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-accent";
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-3xl mx-auto pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="font-display text-2xl font-bold text-foreground">{t("admin_users")}</h1>
         <button
           onClick={() => setShowAdd(!showAdd)}
-          className="h-9 px-4 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2"
+          className="h-10 px-5 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 w-fit"
         >
           <Plus className="w-4 h-4" /> {t("admin_add_user")}
         </button>
@@ -99,21 +101,21 @@ const AdminUsers = () => {
       {showAdd && (
         <form onSubmit={handleAddUser} className="bg-card border border-border rounded-xl p-5 mb-6 space-y-4">
           <h2 className="font-display text-base font-semibold text-foreground">{t("admin_new_user")}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_name")}</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">{t("admin_name")}</label>
               <input required value={newUser.full_name} onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">{t("form_email")}</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">{t("form_email")}</label>
               <input required type="email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_password")}</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">{t("admin_password")}</label>
               <input required type="password" minLength={6} value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className={inputClass} />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">{t("admin_role")}</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">{t("admin_role")}</label>
               <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value as "admin" | "editor" })} className={inputClass}>
                 <option value="editor">Editor</option>
                 <option value="admin">Admin</option>
@@ -121,14 +123,15 @@ const AdminUsers = () => {
             </div>
           </div>
           <button type="submit" disabled={adding}
-            className="h-9 px-6 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50">
+            className="h-10 px-6 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-50">
             {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {t("admin_create")}
           </button>
         </form>
       )}
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      {/* Desktop table */}
+      <div className="hidden md:block bg-card border border-border rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left">
@@ -165,6 +168,36 @@ const AdminUsers = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-3">
+        {users.map((u) => (
+          <div key={u.role_id} className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-start justify-between gap-3 mb-1">
+              <div className="text-foreground font-medium text-sm">{u.full_name || "—"}</div>
+              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 ${
+                u.role === "admin" ? "bg-accent/10 text-accent" : "bg-muted text-muted-foreground"
+              }`}>
+                {u.role === "admin" ? <Shield className="w-3 h-3" /> : <Pencil className="w-3 h-3" />}
+                {u.role === "admin" ? "Admin" : "Editor"}
+              </span>
+            </div>
+            <div className="text-xs text-muted-foreground font-mono mb-2">{u.id.slice(0, 8)}...</div>
+            <div className="flex items-center justify-end">
+              {u.id !== currentUser?.id && u.role_id && (
+                <button onClick={() => handleDeleteRole(u.role_id!)} className="p-2 rounded-lg hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        {users.length === 0 && (
+          <div className="bg-card border border-border rounded-xl p-6 text-center text-muted-foreground">
+            {t("admin_no_users")}
+          </div>
+        )}
       </div>
     </div>
   );

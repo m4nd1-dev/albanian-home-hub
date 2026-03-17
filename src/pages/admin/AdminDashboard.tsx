@@ -10,7 +10,7 @@ const AdminDashboard = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    supabase.from("properties").select("*").then(({ data }) => {
+    supabase.from("properties").select("*").is("deleted_at", null).then(({ data }) => {
       setProperties(data || []);
       setLoading(false);
     });
@@ -27,10 +27,10 @@ const AdminDashboard = () => {
     { label: t("admin_total_views"), value: totalViews, icon: Eye, color: "text-muted-foreground" },
   ];
 
-  if (loading) return <div className="text-muted-foreground">{t("admin_loading")}</div>;
+  if (loading) return <div className="max-w-3xl mx-auto text-muted-foreground">{t("admin_loading")}</div>;
 
   return (
-    <div>
+    <div className="max-w-3xl mx-auto pb-8">
       <h1 className="font-display text-2xl font-bold text-foreground mb-6">{t("admin_dashboard")}</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -46,7 +46,9 @@ const AdminDashboard = () => {
       </div>
 
       <h2 className="font-display text-lg font-semibold text-foreground mb-4">{t("admin_recent")}</h2>
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+
+      {/* Desktop table */}
+      <div className="hidden md:block bg-card border border-border rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left">
@@ -65,21 +67,68 @@ const AdminDashboard = () => {
                   {new Intl.NumberFormat("de-DE").format(p.price_original)} €
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                    p.status === "active" ? "bg-success/10 text-success" :
-                    p.status === "sold" ? "bg-accent/10 text-accent" :
-                    "bg-muted text-muted-foreground"
-                  }`}>
-                    {p.status === "active" ? t("admin_active") : p.status === "sold" ? t("admin_sold") : t("admin_archived")}
+                  <span
+                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                      p.status === "active"
+                        ? "bg-success/10 text-success"
+                        : p.status === "sold"
+                        ? "bg-accent/10 text-accent"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {p.status === "active"
+                      ? t("admin_active")
+                      : p.status === "sold"
+                      ? t("admin_sold")
+                      : t("admin_archived")}
                   </span>
                 </td>
               </tr>
             ))}
             {properties.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">{t("admin_no_properties")}</td></tr>
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                  {t("admin_no_properties")}
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile list */}
+      <div className="md:hidden space-y-3">
+        {properties.slice(0, 10).map((p) => (
+          <div key={p.id} className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <div className="text-foreground font-medium text-sm leading-snug">{p.title}</div>
+              <span
+                className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                  p.status === "active"
+                    ? "bg-success/10 text-success"
+                    : p.status === "sold"
+                    ? "bg-accent/10 text-accent"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {p.status === "active"
+                  ? t("admin_active")
+                  : p.status === "sold"
+                  ? t("admin_sold")
+                  : t("admin_archived")}
+              </span>
+            </div>
+            <div className="text-xs text-muted-foreground mb-2">{p.location}</div>
+            <div className="text-sm text-foreground font-semibold">
+              {new Intl.NumberFormat("de-DE").format(p.price_original)} €
+            </div>
+          </div>
+        ))}
+        {properties.length === 0 && (
+          <div className="bg-card border border-border rounded-xl p-6 text-center text-muted-foreground">
+            {t("admin_no_properties")}
+          </div>
+        )}
       </div>
     </div>
   );

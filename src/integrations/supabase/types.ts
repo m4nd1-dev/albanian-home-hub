@@ -42,6 +42,7 @@ export type Database = {
           bathrooms: number
           created_at: string
           created_by: string | null
+          deleted_at: string | null
           description: string
           floor: number | null
           google_maps_url: string | null
@@ -67,6 +68,7 @@ export type Database = {
           bathrooms?: number
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           floor?: number | null
           google_maps_url?: string | null
@@ -92,6 +94,7 @@ export type Database = {
           bathrooms?: number
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           floor?: number | null
           google_maps_url?: string | null

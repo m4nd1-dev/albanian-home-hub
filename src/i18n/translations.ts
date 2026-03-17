@@ -133,6 +133,8 @@ export const translations = {
   admin_actions_col: { sq: "Veprime", en: "Actions" },
   admin_confirm_delete: { sq: "Jeni i sigurt që doni ta fshini?", en: "Are you sure you want to delete?" },
   admin_deleted: { sq: "Prona u fshi!", en: "Property deleted!" },
+  admin_deleted_error: { sq: "Gabim gjatë fshirjes", en: "Error while deleting" },
+  form_error: { sq: "Gabim", en: "Something went wrong" },
   admin_add_user: { sq: "Shto Përdorues", en: "Add User" },
   admin_new_user: { sq: "Përdorues i Ri", en: "New User" },
   admin_name: { sq: "Emri", en: "Name" },

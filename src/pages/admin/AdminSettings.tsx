@@ -169,7 +169,7 @@ const AdminSettings = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div className="max-w-3xl mx-auto flex items-center justify-center h-64">
         <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
       </div>
     );
@@ -184,6 +184,7 @@ const AdminSettings = () => {
     type = "text",
     placeholder = "",
     disabled = false,
+    autoComplete,
   }: {
     label: string;
     value: string;
@@ -191,6 +192,7 @@ const AdminSettings = () => {
     type?: string;
     placeholder?: string;
     disabled?: boolean;
+    autoComplete?: string;
   }) => (
     <div className="space-y-1.5">
       <Label className="text-sm font-medium">{label}</Label>
@@ -200,12 +202,13 @@ const AdminSettings = () => {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
+        autoComplete={autoComplete}
       />
     </div>
   );
 
   return (
-    <motion.div initial="hidden" animate="visible" variants={sectionAnim} className="space-y-6">
+    <motion.div initial="hidden" animate="visible" variants={sectionAnim} className="max-w-3xl mx-auto pb-8 space-y-6">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
           <Settings className="w-5 h-5 text-accent" />
@@ -219,7 +222,7 @@ const AdminSettings = () => {
       </div>
 
       <Tabs defaultValue="site" className="space-y-4">
-        <TabsList className="bg-muted/50">
+        <TabsList className="bg-muted/50 w-full sm:w-auto flex flex-wrap">
           <TabsTrigger value="site" className="gap-1.5">
             <Globe className="w-3.5 h-3.5" />
             {t("settings_site")}
@@ -237,6 +240,7 @@ const AdminSettings = () => {
         {/* Site Settings */}
         <TabsContent value="site">
           <Card>
+            <form autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <CardHeader>
               <CardTitle className="text-lg">{t("settings_site")}</CardTitle>
               <CardDescription>{t("settings_site_desc")}</CardDescription>
@@ -248,7 +252,7 @@ const AdminSettings = () => {
               <p className="text-sm font-medium text-muted-foreground">{t("settings_contact_info")}</p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputField label={t("settings_email")} value={site.contact_email} onChange={(v) => setSite({ ...site, contact_email: v })} type="email" disabled={!isAdmin} />
+                <InputField label={t("settings_email")} value={site.contact_email} onChange={(v) => setSite({ ...site, contact_email: v })} type="email" autoComplete="email" disabled={!isAdmin} />
                 <InputField label={t("settings_phone")} value={site.contact_phone} onChange={(v) => setSite({ ...site, contact_phone: v })} disabled={!isAdmin} />
               </div>
               <InputField label={t("form_address_label")} value={site.address} onChange={(v) => setSite({ ...site, address: v })} disabled={!isAdmin} />
@@ -271,26 +275,28 @@ const AdminSettings = () => {
                 </div>
               )}
             </CardContent>
+            </form>
           </Card>
         </TabsContent>
 
         {/* Profile */}
         <TabsContent value="profile">
           <Card>
+            <form autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <CardHeader>
               <CardTitle className="text-lg">{t("settings_profile")}</CardTitle>
               <CardDescription>{t("settings_profile_desc")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <InputField label={t("settings_full_name")} value={profile.full_name} onChange={(v) => setProfile({ ...profile, full_name: v })} />
-              <InputField label={t("settings_email")} value={profile.email} onChange={() => {}} disabled />
+              <InputField label={t("settings_email")} value={profile.email} onChange={() => {}} autoComplete="email" disabled />
 
               <Separator />
               <p className="text-sm font-medium text-muted-foreground">{t("settings_change_password")}</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputField label={t("settings_new_password")} value={profile.new_password} onChange={(v) => setProfile({ ...profile, new_password: v })} type="password" />
-                <InputField label={t("settings_confirm_password")} value={profile.confirm_password} onChange={(v) => setProfile({ ...profile, confirm_password: v })} type="password" />
+                <InputField label={t("settings_new_password")} value={profile.new_password} onChange={(v) => setProfile({ ...profile, new_password: v })} type="password" autoComplete="new-password" />
+                <InputField label={t("settings_confirm_password")} value={profile.confirm_password} onChange={(v) => setProfile({ ...profile, confirm_password: v })} type="password" autoComplete="new-password" />
               </div>
 
               <div className="pt-2">
@@ -306,6 +312,7 @@ const AdminSettings = () => {
         {/* Property Defaults */}
         <TabsContent value="property">
           <Card>
+            <form autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <CardHeader>
               <CardTitle className="text-lg">{t("settings_property_defaults")}</CardTitle>
               <CardDescription>{t("settings_property_defaults_desc")}</CardDescription>
@@ -364,6 +371,7 @@ const AdminSettings = () => {
                 </div>
               )}
             </CardContent>
+            </form>
           </Card>
         </TabsContent>
       </Tabs>
