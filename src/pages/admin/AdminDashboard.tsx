@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Building2, Eye, Home, TrendingUp } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Tables } from "@/integrations/supabase/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AdminDashboard = () => {
   const [properties, setProperties] = useState<Tables<"properties">[]>([]);
@@ -27,7 +28,82 @@ const AdminDashboard = () => {
     { label: t("admin_total_views"), value: totalViews, icon: Eye, color: "text-muted-foreground" },
   ];
 
-  if (loading) return <div className="max-w-3xl mx-auto text-muted-foreground">{t("admin_loading")}</div>;
+  if (loading)
+    return (
+      <div className="max-w-3xl mx-auto pb-8 space-y-6 animate-pulse">
+        <div>
+          <Skeleton className="h-8 w-64 mb-4" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="bg-card border border-border rounded-xl p-5">
+              <div className="flex items-center justify-between mb-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-4 rounded" />
+              </div>
+              <Skeleton className="h-8 w-20" />
+            </div>
+          ))}
+        </div>
+
+        <Skeleton className="h-6 w-40" />
+
+        {/* Desktop table skeleton */}
+        <div className="hidden md:block bg-card border border-border rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-28" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-32" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-24" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-20" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[0, 1, 2, 3, 4].map((row) => (
+                <tr key={row} className="border-b border-border last:border-0">
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-36" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-28" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-24" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile list skeleton */}
+        <div className="md:hidden space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="bg-card border border-border rounded-xl p-4">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-44 mb-2" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
 
   return (
     <div className="max-w-3xl mx-auto pb-8">

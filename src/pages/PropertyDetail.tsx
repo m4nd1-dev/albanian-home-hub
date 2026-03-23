@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import HavenShell from "@/components/HavenShell";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const typeLabelKey: Record<string, string> = {
   apartment: "type_apartment",
@@ -23,6 +24,7 @@ const PropertyDetail = () => {
   const [selectedPhoto, setSelectedPhoto] = useState(0);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const { t } = useLanguage();
+  useScrollReveal(".haven-home");
 
   const tracked = useRef(false);
   useEffect(() => {
@@ -40,10 +42,151 @@ const PropertyDetail = () => {
             <ArrowLeft className="w-4 h-4" /> {t("back_to_properties")}
           </div>
           <div className="detail-grid">
+            {/* Left column */}
             <div>
               <div className="detail-gallery" style={{ background: "var(--sand)" }} />
+
+              <div className="detail-thumbs" aria-hidden>
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="detail-thumb"
+                    style={{
+                      background: "var(--sand)",
+                      opacity: 1,
+                      borderColor: "transparent",
+                    }}
+                  />
+                ))}
+              </div>
+
               <div className="detail-content" style={{ marginTop: 24 }}>
-                <div className="section-title" style={{ opacity: 0.6 }}>Loading…</div>
+                <div className="detail-meta" aria-hidden>
+                  <span className="detail-meta-item">
+                    <span
+                      style={{
+                        width: 140,
+                        height: 10,
+                        background: "var(--sand)",
+                        borderRadius: 2,
+                        display: "inline-block",
+                      }}
+                    />
+                  </span>
+                  <span className="detail-meta-item">
+                    <span
+                      style={{
+                        width: 110,
+                        height: 10,
+                        background: "var(--sand)",
+                        borderRadius: 2,
+                        display: "inline-block",
+                      }}
+                    />
+                  </span>
+                </div>
+
+                <div
+                  className="section-title"
+                  aria-hidden
+                  style={{
+                    height: 56,
+                    width: "70%",
+                    background: "var(--sand)",
+                    borderRadius: 2,
+                    opacity: 0.9,
+                    marginBottom: 24,
+                  }}
+                />
+
+                <div className="detail-desc" style={{ marginBottom: 24 }} aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      style={{
+                        height: 12,
+                        background: "var(--sand)",
+                        borderRadius: 2,
+                        marginBottom: 10,
+                        opacity: 0.9,
+                        width: i === 2 ? "86%" : "100%",
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <div className="detail-subtitle" style={{ marginBottom: 18 }} aria-hidden>
+                  <div
+                    style={{
+                      height: 18,
+                      width: 180,
+                      background: "var(--sand)",
+                      borderRadius: 2,
+                      opacity: 0.9,
+                    }}
+                  />
+                </div>
+
+                <div className="detail-amenities" aria-hidden>
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <span
+                      key={i}
+                      className="detail-amenity"
+                      style={{ background: "rgba(196, 164, 98, 0.12)", color: "transparent" }}
+                    >
+                      &nbsp;
+                    </span>
+                  ))}
+                </div>
+
+                <div
+                  className="detail-iframe-wrap"
+                  style={{
+                    height: 300,
+                    background: "var(--sand)",
+                    border: "1px solid var(--sand)",
+                    marginBottom: 0,
+                  }}
+                  aria-hidden
+                />
+              </div>
+            </div>
+
+            {/* Right column */}
+            <div className="detail-sidebar" aria-hidden>
+              <div style={{ marginBottom: 24 }}>
+                <div className="detail-price-original" style={{ height: 14, background: "var(--sand)", borderRadius: 2, marginBottom: 12 }} />
+                <div className="detail-price" style={{ height: 44, background: "var(--sand)", borderRadius: 2, marginBottom: 10 }} />
+                <div className="detail-price-per-sqm" style={{ height: 12, background: "var(--sand)", borderRadius: 2 }} />
+              </div>
+
+              <div className="detail-inquiry-title" style={{ marginBottom: 16 }}>
+                <div style={{ height: 18, width: 210, background: "var(--sand)", borderRadius: 2 }} />
+              </div>
+
+              <div className="detail-inquiry">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    style={{
+                      height: 40,
+                      background: "var(--sand)",
+                      border: "1px solid var(--sand)",
+                      borderRadius: 2,
+                      marginBottom: 12,
+                    }}
+                  />
+                ))}
+                <div
+                  style={{
+                    height: 90,
+                    background: "var(--sand)",
+                    border: "1px solid var(--sand)",
+                    borderRadius: 2,
+                    marginBottom: 12,
+                  }}
+                />
+                <div style={{ height: 44, background: "var(--sand)", borderRadius: 2 }} />
               </div>
             </div>
           </div>
@@ -80,7 +223,7 @@ const PropertyDetail = () => {
 
   return (
     <HavenShell activeNav="listings">
-      <section className="section detail-main">
+      <section className="section detail-main haven-reveal">
         <Link to="/properties" className="detail-back">
           <ArrowLeft className="w-4 h-4" /> {t("back_to_properties")}
         </Link>
@@ -172,17 +315,18 @@ const PropertyDetail = () => {
               )}
 
               <h3 className="detail-subtitle">{t("map_title")}</h3>
-              <div className="detail-iframe-wrap">
+              <div className="detail-iframe-wrap" style={{ position: "relative", minHeight: 280 }}>
                 {property.googleMapsUrl ? (
                   property.googleMapsUrl.includes("/embed") || property.googleMapsUrl.includes("output=embed") ? (
                     <iframe
                       title="Property Location"
                       width="100%"
-                      height="300"
+                      height="280"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                       src={property.googleMapsUrl}
                       allowFullScreen
+                      style={{ filter: "grayscale(20%)" }}
                     />
                   ) : (
                     <a
@@ -197,15 +341,20 @@ const PropertyDetail = () => {
                     </a>
                   )
                 ) : (
-                  <iframe
-                    title="Property Location"
-                    width="100%"
-                    height="300"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&output=embed`}
-                    allowFullScreen
-                  />
+                  <a
+                    href={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      gap: 8, padding: 48, color: "var(--warm-gray)", fontSize: 13,
+                      letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                      textDecoration: "none", height: 280,
+                    }}
+                  >
+                    <MapPin className="w-5 h-5" style={{ color: "var(--gold)" }} />
+                    View on Google Maps
+                  </a>
                 )}
               </div>
             </div>
@@ -232,13 +381,14 @@ const PropertyDetail = () => {
             </div>
 
             <h3 className="detail-inquiry-title">{t("inquiry_title")}</h3>
-            <form onSubmit={handleSubmit} className="detail-inquiry">
+            <form onSubmit={handleSubmit} className="detail-inquiry" autoComplete="off">
               <input
                 required
                 type="text"
                 placeholder={t("form_name")}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+                autoComplete="name"
               />
               <input
                 required
@@ -246,12 +396,14 @@ const PropertyDetail = () => {
                 placeholder={t("form_email")}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
+                autoComplete="email"
               />
               <input
                 type="tel"
                 placeholder={t("form_phone")}
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                autoComplete="tel"
               />
               <textarea
                 required
@@ -259,6 +411,7 @@ const PropertyDetail = () => {
                 placeholder={t("form_message")}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
+                autoComplete="off"
               />
               <button type="submit">
                 <Send className="w-4 h-4" style={{ verticalAlign: "middle", marginRight: 8 }} /> {t("form_send")}

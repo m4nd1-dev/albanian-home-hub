@@ -1,6 +1,7 @@
 import { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import HavenShell from "@/components/HavenShell";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 type Listing = {
   id: number;
@@ -54,6 +55,7 @@ const FEATURED_LISTINGS: Listing[] = [
 
 const Index = () => {
   const navigate = useNavigate();
+  useScrollReveal(".haven-home");
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -153,7 +155,7 @@ const Index = () => {
       </div>
 
       {/* FEATURED LISTINGS */}
-      <section className="section">
+      <section className="section haven-reveal">
         <div className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
@@ -191,7 +193,7 @@ const Index = () => {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="how-section">
+      <section className="how-section haven-reveal">
         <div className="eyebrow" style={{ marginBottom: 14 }}>
           The Process
         </div>

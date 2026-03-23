@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Plus, Trash2, Loader2, Shield, Pencil } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface UserWithRole {
   id: string;
@@ -82,7 +83,69 @@ const AdminUsers = () => {
     else { toast.success(t("admin_role_removed")); fetchUsers(); }
   };
 
-  if (loading) return <div className="max-w-3xl mx-auto text-muted-foreground">{t("admin_loading")}</div>;
+  if (loading)
+    return (
+      <div className="max-w-3xl mx-auto pb-8 space-y-6 animate-pulse">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-10 w-36 rounded-lg" />
+        </div>
+
+        {/* Desktop table skeleton */}
+        <div className="hidden md:block bg-card border border-border rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-28" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-20" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-20" />
+                </th>
+                <th className="px-4 py-3">
+                  <Skeleton className="h-4 w-28" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[0, 1, 2, 3].map((row) => (
+                <tr key={row} className="border-b border-border last:border-0">
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-40" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-4 w-28" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Skeleton className="h-8 w-8 rounded-lg" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile cards skeleton */}
+        <div className="md:hidden space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="bg-card border border-border rounded-xl p-4">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <Skeleton className="h-5 w-44" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-40 mb-2" />
+              <Skeleton className="h-10 w-10 rounded-lg ml-auto" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
 
   const inputClass = "w-full h-10 px-3 rounded-lg bg-muted text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-accent";
 

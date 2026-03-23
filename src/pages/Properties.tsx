@@ -4,6 +4,7 @@ import { useActiveProperties } from "@/hooks/use-properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PropertyDisplay, formatPrice } from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -15,6 +16,7 @@ const Properties = () => {
    const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
+  useScrollReveal(".haven-home");
 
   const filtered = useMemo<PropertyDisplay[]>(() => {
     let list = [...properties];
@@ -50,7 +52,7 @@ const Properties = () => {
   return (
     <HavenShell activeNav="listings">
       {/* LISTINGS HEADER + FILTERS */}
-      <section className="section listings-main">
+      <section className="section listings-main haven-reveal">
         <header className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
@@ -73,6 +75,7 @@ const Properties = () => {
               placeholder="Search by location or name"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              autoComplete="off"
             />
           </div>
           <div className="filter-group">
@@ -146,9 +149,9 @@ const Properties = () => {
                   <span className="prop-detail">🛏 {p.rooms}</span>
                   <span className="prop-detail">🛁 {p.bathrooms}</span>
                   <span className="prop-detail">📐 {p.squareMeters} m²</span>
-                </div>
-                <div className="list-card-price">
-                  {formatPrice(p.priceDiscounted || p.priceOriginal)}
+                  <span className="list-card-price">
+                    {formatPrice(p.priceDiscounted || p.priceOriginal)}
+                  </span>
                 </div>
               </article>
             ))}

@@ -4,10 +4,12 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import HavenShell from "@/components/HavenShell";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const { t } = useLanguage();
+  useScrollReveal(".haven-home");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,7 +20,7 @@ const Contact = () => {
   return (
     <HavenShell activeNav="contact">
       {/* CONTACT SECTION */}
-      <section className="section contact-main">
+      <section className="section contact-main haven-reveal">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="contact-grid">
             <div>
@@ -49,6 +51,7 @@ const Contact = () => {
             <form
               onSubmit={handleSubmit}
               className="contact-form-card"
+              autoComplete="off"
             >
               <h3 className="contact-form-title">{t("contact_title")}</h3>
               <div className="contact-row contact-row-two">
@@ -60,6 +63,7 @@ const Contact = () => {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className="contact-input"
+                    autoComplete="name"
                   />
                 </div>
                 <div className="contact-field">
@@ -70,6 +74,7 @@ const Contact = () => {
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className="contact-input"
+                    autoComplete="email"
                   />
                 </div>
               </div>
@@ -80,6 +85,7 @@ const Contact = () => {
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="contact-input"
+                  autoComplete="tel"
                 />
               </div>
               <div className="contact-row contact-field">
@@ -90,6 +96,7 @@ const Contact = () => {
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   className="contact-textarea"
+                  autoComplete="off"
                 />
               </div>
               <button
