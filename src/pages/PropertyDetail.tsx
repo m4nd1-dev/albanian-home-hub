@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { trackEvent } from "@/lib/analytics";
 
 const typeLabelKey: Record<string, string> = {
   apartment: "type_apartment",
@@ -18,11 +20,46 @@ const typeLabelKey: Record<string, string> = {
   villa: "type_villa",
 };
 
+const toGoogleEmbedUrl = (rawUrl?: string | null, fallbackQuery?: string) => {
+  const fallback = fallbackQuery?.trim();
+
+  if (!rawUrl?.trim()) {
+    return fallback ? `https://www.google.com/maps?q=${encodeURIComponent(fallback)}&output=embed` : null;
+  }
+
+  const url = rawUrl.trim();
+  if (url.includes("/maps/embed") || url.includes("/embed?pb=") || url.includes("output=embed")) {
+    return url;
+  }
+
+  try {
+    const parsed = new URL(url);
+    const placeQuery =
+      parsed.searchParams.get("q") ||
+      parsed.searchParams.get("query") ||
+      parsed.searchParams.get("destination");
+
+    if (placeQuery) {
+      return `https://www.google.com/maps?q=${encodeURIComponent(placeQuery)}&output=embed`;
+    }
+
+    if (parsed.hostname.includes("google.") && parsed.pathname.includes("/maps")) {
+      return `https://www.google.com/maps?q=${encodeURIComponent(url)}&output=embed`;
+    }
+  } catch {
+    // Treat non-URL values as plain query text.
+  }
+
+  return `https://www.google.com/maps?q=${encodeURIComponent(url)}&output=embed`;
+};
+
 const PropertyDetail = () => {
   const { id } = useParams();
   const { data: property, isLoading } = useProperty(id || "");
   const [selectedPhoto, setSelectedPhoto] = useState(0);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
+  const [mapEmbedFailed, setMapEmbedFailed] = useState(false);
   const { t } = useLanguage();
   useScrollReveal(".haven-home");
 
@@ -214,16 +251,51 @@ const PropertyDetail = () => {
 
   const discount = getDiscountPercent(property.priceOriginal, property.priceDiscounted);
   const typeKey = typeLabelKey[property.type] || "type_home";
+  const heroPhoto = property.photos[selectedPhoto] || property.photos[0] || "/placeholder.svg";
+  const mapQuery = property.address || property.location;
+  const embeddedMapUrl = toGoogleEmbedUrl(property.googleMapsUrl, mapQuery);
+  const fallbackMapLink = property.googleMapsUrl || `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(t("toast_message_sent"));
-    setForm({ name: "", email: "", phone: "", message: "" });
+    setSending(true);
+    try {
+      const { error } = await supabase.functions.invoke("contact-submit", {
+        body: {
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
+          source: "property_inquiry",
+          propertyId: property.id,
+        },
+      });
+      if (error) throw error;
+      trackEvent("Property Inquiry Sent", { property: property.title });
+      toast.success(t("toast_message_sent"));
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to send inquiry";
+      toast.error(message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
     <HavenShell activeNav="listings">
-      <section className="section detail-main haven-reveal">
+      <Helmet>
+        <title>{property.title} | Apro</title>
+        <meta name="description" content={property.description.slice(0, 160)} />
+        <meta property="og:title" content={property.title} />
+        <meta property="og:description" content={property.description.slice(0, 160)} />
+        {property.photos[0] && <meta property="og:image" content={property.photos[0]} />}
+        <meta property="og:type" content="article" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={property.title} />
+        {property.photos[0] && <meta name="twitter:image" content={property.photos[0]} />}
+      </Helmet>
+      <section className="section detail-main">
         <Link to="/properties" className="detail-back">
           <ArrowLeft className="w-4 h-4" /> {t("back_to_properties")}
         </Link>
@@ -236,7 +308,7 @@ const PropertyDetail = () => {
               animate={{ opacity: 1 }}
               className="detail-gallery"
             >
-              <img src={property.photos[selectedPhoto]} alt={property.title} />
+              <img src={heroPhoto} alt={property.title} decoding="async" fetchpriority="high" />
             </motion.div>
 
             {property.photos.length > 1 && (
@@ -248,7 +320,7 @@ const PropertyDetail = () => {
                     onClick={() => setSelectedPhoto(i)}
                     className={`detail-thumb ${selectedPhoto === i ? "active" : ""}`}
                   >
-                    <img src={photo} alt="" />
+                    <img src={photo} alt="" loading="lazy" decoding="async" />
                   </button>
                 ))}
               </div>
@@ -316,33 +388,21 @@ const PropertyDetail = () => {
 
               <h3 className="detail-subtitle">{t("map_title")}</h3>
               <div className="detail-iframe-wrap" style={{ position: "relative", minHeight: 280 }}>
-                {property.googleMapsUrl ? (
-                  property.googleMapsUrl.includes("/embed") || property.googleMapsUrl.includes("output=embed") ? (
+                {embeddedMapUrl && !mapEmbedFailed ? (
                     <iframe
                       title="Property Location"
                       width="100%"
                       height="280"
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
-                      src={property.googleMapsUrl}
+                      src={embeddedMapUrl}
                       allowFullScreen
                       style={{ filter: "grayscale(20%)" }}
+                      onError={() => setMapEmbedFailed(true)}
                     />
-                  ) : (
-                    <a
-                      href={property.googleMapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="detail-back"
-                      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: 32 }}
-                    >
-                      <MapPin className="w-5 h-5" />
-                      {t("map_title")} — Google Maps
-                    </a>
-                  )
                 ) : (
                   <a
-                    href={`https://www.google.com/maps?q=${encodeURIComponent(property.address || property.location)}`}
+                    href={fallbackMapLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
@@ -413,8 +473,8 @@ const PropertyDetail = () => {
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 autoComplete="off"
               />
-              <button type="submit">
-                <Send className="w-4 h-4" style={{ verticalAlign: "middle", marginRight: 8 }} /> {t("form_send")}
+              <button type="submit" disabled={sending}>
+                <Send className="w-4 h-4" style={{ verticalAlign: "middle", marginRight: 8 }} /> {sending ? "…" : t("form_send")}
               </button>
             </form>
           </div>

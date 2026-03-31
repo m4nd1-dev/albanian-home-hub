@@ -1,22 +1,36 @@
 import { useState, useMemo } from "react";
+import { Helmet } from "react-helmet-async";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useActiveProperties } from "@/hooks/use-properties";
+import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PropertyDisplay, formatPrice } from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
+const PRICE_MIN = 0;
+const PRICE_MAX = 500000;
+const PRICE_STEP = 5000;
+
 const Properties = () => {
   const [params] = useSearchParams();
   const [search, setSearch] = useState(params.get("q") || "");
-  const [type, setType] = useState("all");
+  const [type, setType] = useState(params.get("type") || "all");
   const [sort, setSort] = useState("price-asc");
-  const [maxPrice, setMaxPrice] = useState(500000);
+  const [minPrice, setMinPrice] = useState(
+    params.get("minPrice") ? Number(params.get("minPrice")) : PRICE_MIN
+  );
+  const [maxPrice, setMaxPrice] = useState(
+    params.get("maxPrice") ? Number(params.get("maxPrice")) : PRICE_MAX
+  );
+  const [category, setCategory] = useState("all");
   const { t } = useLanguage();
-   const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
   useScrollReveal(".haven-home");
+
+  const { data: categories = [] } = useCategories();
 
   const filtered = useMemo<PropertyDisplay[]>(() => {
     let list = [...properties];
@@ -31,7 +45,19 @@ const Properties = () => {
       );
     }
     if (type !== "all") list = list.filter((p) => p.type === type);
-    if (maxPrice < 500000) list = list.filter((p) => (p.priceDiscounted || p.priceOriginal) <= maxPrice);
+    if (category !== "all") {
+      const parentCat = categories.find((c) => c.id === category);
+      if (parentCat && !parentCat.parent_id) {
+        const childIds = categories.filter((c) => c.parent_id === category).map((c) => c.id);
+        list = list.filter((p) => p.categoryId === category || (p.categoryId && childIds.includes(p.categoryId)));
+      } else {
+        list = list.filter((p) => p.categoryId === category);
+      }
+    }
+    list = list.filter((p) => {
+      const price = p.priceDiscounted || p.priceOriginal;
+      return price >= minPrice && price <= maxPrice;
+    });
 
     list.sort((a, b) => {
       const priceA = a.priceDiscounted || a.priceOriginal;
@@ -47,10 +73,27 @@ const Properties = () => {
     });
 
     return list;
-  }, [properties, search, type, sort, maxPrice]);
+  }, [properties, search, type, sort, minPrice, maxPrice, category, categories]);
+
+  const minPercent = ((minPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
+  const maxPercent = ((maxPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
+
+  const handleMinPriceChange = (value: number) => {
+    setMinPrice(Math.min(value, maxPrice - PRICE_STEP));
+  };
+
+  const handleMaxPriceChange = (value: number) => {
+    setMaxPrice(Math.max(value, minPrice + PRICE_STEP));
+  };
 
   return (
     <HavenShell activeNav="listings">
+      <Helmet>
+        <title>Properties | Apro</title>
+        <meta name="description" content="Browse all property listings across Albania — apartments, villas, and homes for sale in Tirana, Durrës, Vlorë, and more." />
+        <meta property="og:title" content="Properties | Apro" />
+        <meta property="og:description" content="Browse all property listings across Albania." />
+      </Helmet>
       {/* LISTINGS HEADER + FILTERS */}
       <section className="section listings-main haven-reveal">
         <header className="section-hdr">
@@ -87,19 +130,55 @@ const Properties = () => {
               <option value="villa">Villa</option>
             </select>
           </div>
-          <div className="filter-group">
-            <label className="filter-label">Max Price</label>
-            <select
-              className="filter-select"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-            >
-              <option value={500000}>Any Price</option>
-              <option value={50000}>€50,000</option>
-              <option value={100000}>€100,000</option>
-              <option value={200000}>€200,000</option>
-              <option value={500000}>€500,000+</option>
-            </select>
+          {categories.length > 0 && (
+            <div className="filter-group">
+              <label className="filter-label">{t("filter_category")}</label>
+              <select className="filter-select" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="all">{t("filter_all_categories")}</option>
+                {categories.filter((c) => !c.parent_id).map((parent) => (
+                  <optgroup key={parent.id} label={parent.name}>
+                    <option value={parent.id}>{parent.name}</option>
+                    {categories.filter((c) => c.parent_id === parent.id).map((sub) => (
+                      <option key={sub.id} value={sub.id}>&nbsp;&nbsp;{sub.name}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="filter-group filter-group-price">
+            <label className="filter-label">Price Range</label>
+            <div className="price-range-values">
+              <span>{formatPrice(minPrice)}</span>
+              <span>{formatPrice(maxPrice)}</span>
+            </div>
+            <div className="price-range-slider-wrap">
+              <div className="price-range-track" />
+              <div
+                className="price-range-track-active"
+                style={{ left: `${minPercent}%`, right: `${100 - maxPercent}%` }}
+              />
+              <input
+                type="range"
+                min={PRICE_MIN}
+                max={PRICE_MAX}
+                step={PRICE_STEP}
+                value={minPrice}
+                onChange={(e) => handleMinPriceChange(Number(e.target.value))}
+                className="price-range-input"
+                aria-label="Minimum price"
+              />
+              <input
+                type="range"
+                min={PRICE_MIN}
+                max={PRICE_MAX}
+                step={PRICE_STEP}
+                value={maxPrice}
+                onChange={(e) => handleMaxPriceChange(Number(e.target.value))}
+                className="price-range-input"
+                aria-label="Maximum price"
+              />
+            </div>
           </div>
           <div className="filter-group">
             <label className="filter-label">Sort</label>
@@ -115,8 +194,10 @@ const Properties = () => {
             onClick={() => {
               setSearch("");
               setType("all");
+              setCategory("all");
               setSort("price-asc");
-              setMaxPrice(500000);
+              setMinPrice(PRICE_MIN);
+              setMaxPrice(PRICE_MAX);
             }}
           >
             ✕ Reset
@@ -141,7 +222,7 @@ const Properties = () => {
             {filtered.map((p) => (
               <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
                 <div className="list-card-img">
-                  <img src={p.photos[0] || "/placeholder.svg"} alt={p.title} />
+                  <img src={p.photos[0] || "/placeholder.svg"} alt={p.title} loading="lazy" decoding="async" />
                 </div>
                 <div className="list-card-name">{p.title}</div>
                 <div className="list-card-location">📍 {p.location}</div>
