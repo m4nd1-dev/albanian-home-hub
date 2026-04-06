@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useCategories } from "@/hooks/use-categories";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
+import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
@@ -25,6 +27,12 @@ const sectionVariants = {
   }),
 };
 
+const parseNumberInput = (value: string): number | null => {
+  if (value.trim() === "") return null;
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? null : parsed;
+};
+
 const PropertyForm = () => {
   const { id } = useParams();
   const isEdit = id && id !== "new";
@@ -38,31 +46,45 @@ const PropertyForm = () => {
 
   const [form, setForm] = useState({
     title: "", description: "", type: "apartment" as string,
-    location: "", address: "", square_meters: 0, rooms: 0, bathrooms: 0,
+    location: "", address: "", square_meters: null as number | null, rooms: null as number | null, bathrooms: null as number | null,
     floor: null as number | null, total_floors: null as number | null,
-    price_original: 0, price_discounted: null as number | null,
+    price_original: null as number | null, price_discounted: null as number | null,
     amenities: [] as string[], photos: [] as string[],
-    virtual_tour_url: "", google_maps_url: "", is_featured: false, status: "active",
+    google_maps_url: "", is_featured: false, status: "active",
+    category_id: null as string | null,
   });
+
+  const { data: categoryOptions = [] } = useCategories();
+  const normalizedType = form.type === "home" ? "house" : form.type;
+  const filteredCategoryOptions = categoryOptions.filter((category) => category.type === normalizedType);
 
   useEffect(() => {
     if (!isEdit) return;
     supabase.from("properties").select("*").eq("id", id).is("deleted_at", null).single().then(({ data, error }) => {
       if (error || !data) { navigate("/admin/properties"); return; }
       setForm({
-        title: data.title, description: data.description, type: data.type,
+        title: data.title, description: data.description, type: data.type === "home" ? "house" : data.type,
         location: data.location, address: data.address,
         square_meters: data.square_meters, rooms: data.rooms, bathrooms: data.bathrooms,
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        virtual_tour_url: data.virtual_tour_url || "",
         google_maps_url: (data as any).google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
+        category_id: (data as any).category_id || null,
       });
       setLoading(false);
     });
   }, [id, isEdit, navigate]);
+
+  useEffect(() => {
+    if (!form.category_id) return;
+    const selectedCategory = categoryOptions.find((category) => category.id === form.category_id);
+    if (!selectedCategory) return;
+    if (selectedCategory.type !== normalizedType) {
+      setForm((prev) => ({ ...prev, category_id: null }));
+    }
+  }, [categoryOptions, form.category_id, normalizedType]);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -117,8 +139,43 @@ const PropertyForm = () => {
       toast.error(t("form_location_label") + " is required.");
       return;
     }
-    if (form.price_original < 0 || form.square_meters < 0 || form.rooms < 0 || form.bathrooms < 0) {
+    if (form.price_original == null) {
+      toast.error(t("form_price_original") + " is required.");
+      return;
+    }
+    if (form.square_meters == null) {
+      toast.error("m² is required.");
+      return;
+    }
+    if (form.rooms == null) {
+      toast.error(t("form_rooms") + " is required.");
+      return;
+    }
+    if (form.bathrooms == null) {
+      toast.error(t("form_bathrooms") + " is required.");
+      return;
+    }
+    if ((form.price_original ?? 0) < 0 || (form.square_meters ?? 0) < 0 || (form.rooms ?? 0) < 0 || (form.bathrooms ?? 0) < 0) {
       toast.error("Price, m², rooms, and bathrooms must be 0 or greater.");
+      return;
+    }
+    const { rooms: rL, bathrooms: bL, squareMeters: sqL } = PROPERTY_FIELD_LIMITS;
+    if (
+      (form.rooms ?? 0) < rL.min ||
+      (form.rooms ?? 0) > rL.max
+    ) {
+      toast.error(t("form_validation_rooms_range"));
+      return;
+    }
+    if ((form.bathrooms ?? 0) < bL.min || (form.bathrooms ?? 0) > bL.max) {
+      toast.error(t("form_validation_bathrooms_range"));
+      return;
+    }
+    if (
+      (form.square_meters ?? 0) < sqL.min ||
+      (form.square_meters ?? 0) > sqL.max
+    ) {
+      toast.error(t("form_validation_sqm_range"));
       return;
     }
 
@@ -129,11 +186,16 @@ const PropertyForm = () => {
       title: trimmedTitle,
       description: trimmedDescription,
       location: trimmedLocation,
+      square_meters: form.square_meters ?? 0,
+      rooms: form.rooms ?? 0,
+      bathrooms: form.bathrooms ?? 0,
+      price_original: form.price_original ?? 0,
       price_discounted: form.price_discounted || null,
       floor: form.floor || null,
       total_floors: form.total_floors || null,
-      virtual_tour_url: form.virtual_tour_url || null,
       google_maps_url: form.google_maps_url || null,
+      type: form.type === "home" ? "house" : form.type,
+      category_id: form.category_id || null,
       created_by: user?.id,
     };
 
@@ -246,7 +308,9 @@ const PropertyForm = () => {
               <label className={labelClass}>{t("form_type_label")}</label>
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass}>
                 <option value="apartment">{t("type_apartment")}</option>
-                <option value="home">{t("type_home")}</option>
+                <option value="house">{t("type_house")}</option>
+                <option value="villa">{t("type_villa")}</option>
+                <option value="land">{t("type_land")}</option>
               </select>
             </div>
             <div>
@@ -257,6 +321,15 @@ const PropertyForm = () => {
                 <option value="archived">{t("admin_archived")}</option>
               </select>
             </div>
+          </div>
+          <div>
+            <label className={labelClass}>{t("form_category_label")}</label>
+            <select value={form.category_id || ""} onChange={(e) => setForm({ ...form, category_id: e.target.value || null })} className={inputClass}>
+              <option value="">{t("form_category_none")}</option>
+              {filteredCategoryOptions.map((category) => (
+                <option key={category.id} value={category.id}>{category.name}</option>
+              ))}
+            </select>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -280,19 +353,40 @@ const PropertyForm = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <label className={labelClass}>m²</label>
-              <input type="number" min={0} value={form.square_meters} onChange={(e) => setForm({ ...form, square_meters: +e.target.value })} className={inputClass} />
+              <input
+                type="number"
+                min={PROPERTY_FIELD_LIMITS.squareMeters.min}
+                max={PROPERTY_FIELD_LIMITS.squareMeters.max}
+                value={form.square_meters ?? ""}
+                onChange={(e) => setForm({ ...form, square_meters: parseNumberInput(e.target.value) })}
+                className={inputClass}
+              />
             </div>
             <div>
               <label className={labelClass}>{t("form_rooms")}</label>
-              <input type="number" min={0} value={form.rooms} onChange={(e) => setForm({ ...form, rooms: +e.target.value })} className={inputClass} />
+              <input
+                type="number"
+                min={PROPERTY_FIELD_LIMITS.rooms.min}
+                max={PROPERTY_FIELD_LIMITS.rooms.max}
+                value={form.rooms ?? ""}
+                onChange={(e) => setForm({ ...form, rooms: parseNumberInput(e.target.value) })}
+                className={inputClass}
+              />
             </div>
             <div>
               <label className={labelClass}>{t("form_bathrooms")}</label>
-              <input type="number" min={0} value={form.bathrooms} onChange={(e) => setForm({ ...form, bathrooms: +e.target.value })} className={inputClass} />
+              <input
+                type="number"
+                min={PROPERTY_FIELD_LIMITS.bathrooms.min}
+                max={PROPERTY_FIELD_LIMITS.bathrooms.max}
+                value={form.bathrooms ?? ""}
+                onChange={(e) => setForm({ ...form, bathrooms: parseNumberInput(e.target.value) })}
+                className={inputClass}
+              />
             </div>
             <div>
               <label className={labelClass}>{t("form_floor")}</label>
-              <input type="number" min={0} value={form.floor ?? ""} onChange={(e) => setForm({ ...form, floor: e.target.value ? +e.target.value : null })} className={inputClass} />
+              <input type="number" min={0} value={form.floor ?? ""} onChange={(e) => setForm({ ...form, floor: parseNumberInput(e.target.value) })} className={inputClass} />
             </div>
           </div>
         </motion.div>
@@ -307,11 +401,11 @@ const PropertyForm = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t("form_price_original")} <span className="text-destructive">*</span></label>
-              <input required type="number" min={0} step={1} value={form.price_original} onChange={(e) => setForm({ ...form, price_original: +e.target.value || 0 })} className={inputClass} />
+              <input required type="number" min={0} step={1} value={form.price_original ?? ""} onChange={(e) => setForm({ ...form, price_original: parseNumberInput(e.target.value) })} className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>{t("form_price_discount")}</label>
-              <input type="number" min={0} value={form.price_discounted ?? ""} onChange={(e) => setForm({ ...form, price_discounted: e.target.value ? +e.target.value : null })} className={inputClass} />
+              <input type="number" min={0} value={form.price_discounted ?? ""} onChange={(e) => setForm({ ...form, price_discounted: parseNumberInput(e.target.value) })} className={inputClass} />
             </div>
           </div>
           <div>
@@ -326,11 +420,6 @@ const PropertyForm = () => {
               </ol>
               <p className="text-muted-foreground/80">{t("form_gmaps_note")}</p>
             </div>
-          </div>
-          <div>
-            <label className={labelClass}>{t("form_virtual_tour_label")}</label>
-            <input type="url" value={form.virtual_tour_url} onChange={(e) => setForm({ ...form, virtual_tour_url: e.target.value })} className={inputClass} placeholder="https://my.matterport.com/show/?m=..." />
-            <p className="mt-1.5 text-xs text-muted-foreground">{t("form_virtual_tour_helper")}</p>
           </div>
           <div className="flex items-center gap-3 pt-1">
             <Switch checked={form.is_featured} onCheckedChange={(checked) => setForm({ ...form, is_featured: checked })} />

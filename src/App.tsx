@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,12 +15,13 @@ const Index = lazy(() => import("./pages/Index"));
 const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminProperties = lazy(() => import("./pages/admin/AdminProperties"));
 const PropertyForm = lazy(() => import("./pages/admin/PropertyForm"));
-const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 
 const queryClient = new QueryClient();
@@ -33,6 +35,7 @@ const router = createBrowserRouter(
         { path: "/properties", element: <Properties /> },
         { path: "/property/:id", element: <PropertyDetail /> },
         { path: "/contact", element: <Contact /> },
+        { path: "/privacy", element: <Privacy /> },
       ],
     },
     { path: "/admin/login", element: <AdminLogin /> },
@@ -45,7 +48,7 @@ const router = createBrowserRouter(
             { path: "/admin", element: <AdminDashboard /> },
             { path: "/admin/properties", element: <AdminProperties /> },
             { path: "/admin/properties/:id", element: <PropertyForm /> },
-            { path: "/admin/users", element: <AdminUsers /> },
+            { path: "/admin/categories", element: <AdminCategories /> },
             { path: "/admin/settings", element: <AdminSettings /> },
           ],
         },
@@ -67,24 +70,26 @@ const RouteFallback = () => (
 );
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <LanguageProvider>
-        <AuthProvider>
-          <Suspense fallback={<RouteFallback />}>
-            <RouterProvider
-              router={router}
-              future={{
-                v7_startTransition: true,
-              }}
-            />
-          </Suspense>
-        </AuthProvider>
-      </LanguageProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <HelmetProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <LanguageProvider>
+          <AuthProvider>
+            <Suspense fallback={<RouteFallback />}>
+              <RouterProvider
+                router={router}
+                future={{
+                  v7_startTransition: true,
+                }}
+              />
+            </Suspense>
+          </AuthProvider>
+        </LanguageProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </HelmetProvider>
 );
 
 export default App;

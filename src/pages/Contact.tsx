@@ -1,41 +1,64 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sending, setSending] = useState(false);
   const { t } = useLanguage();
   useScrollReveal(".haven-home");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(t("contact_toast"));
-    setForm({ name: "", email: "", phone: "", message: "" });
+    setSending(true);
+    try {
+      const { error } = await supabase.functions.invoke("contact-submit", {
+        body: { ...form, source: "contact" },
+      });
+      if (error) throw error;
+      trackEvent("Contact Form Submitted");
+      toast.success(t("contact_toast"));
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : t("contact_send_error");
+      toast.error(message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
     <HavenShell activeNav="contact">
+      <Helmet>
+        <title>{t("meta_contact_title")}</title>
+        <meta name="description" content={t("meta_contact_description")} />
+        <meta property="og:title" content={t("meta_contact_title")} />
+        <meta property="og:description" content={t("meta_contact_description")} />
+      </Helmet>
       {/* CONTACT SECTION */}
       <section className="section contact-main haven-reveal">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="contact-grid">
             <div>
               <div className="eyebrow" style={{ marginBottom: 14 }}>
-                Get in Touch
+                {t("contact_eyebrow")}
               </div>
               <h1 className="section-title">
-                Let&apos;s Find Your
+                {t("contact_heading_line_1")}
                 <br />
-                <em>Dream Home</em>
+                <em>{t("contact_heading_line_2")}</em>
               </h1>
               <div className="contact-left-blocks">
                 <div>
                   <div className="contact-block-label">{t("contact_address")}</div>
-                  <p className="contact-block-text">Tiranë, Shqipëri</p>
+                  <p className="contact-block-text">{t("contact_address_value")}</p>
                 </div>
                 <div>
                   <div className="contact-block-label">{t("contact_phone")}</div>
@@ -102,8 +125,9 @@ const Contact = () => {
               <button
                 type="submit"
                 className="contact-submit"
+                disabled={sending}
               >
-                <Send className="w-4 h-4" /> {t("contact_send")}
+                <Send className="w-4 h-4" /> {sending ? "…" : t("contact_send")}
               </button>
             </form>
           </div>

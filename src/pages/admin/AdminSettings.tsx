@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface SiteSettings {
   site_name: string;
+  hero_property_id: string;
   contact_email: string;
   contact_phone: string;
   address: string;
@@ -43,6 +44,36 @@ const sectionAnim = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
+const InputField = ({
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder = "",
+  disabled = false,
+  autoComplete,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  autoComplete?: string;
+}) => (
+  <div className="space-y-1.5">
+    <Label className="text-sm font-medium">{label}</Label>
+    <Input
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      disabled={disabled}
+      autoComplete={autoComplete}
+    />
+  </div>
+);
+
 const AdminSettings = () => {
   const { user, role } = useAuth();
   const { t } = useLanguage();
@@ -52,6 +83,7 @@ const AdminSettings = () => {
 
   const [site, setSite] = useState<SiteSettings>({
     site_name: "Apro",
+    hero_property_id: "",
     contact_email: "",
     contact_phone: "",
     address: "",
@@ -59,6 +91,7 @@ const AdminSettings = () => {
     instagram_url: "",
     whatsapp_number: "",
   });
+  const [heroOptions, setHeroOptions] = useState<Array<{ id: string; title: string }>>([]);
 
   const [propDefaults, setPropDefaults] = useState<PropertyDefaults>({
     default_status: "active",
@@ -83,9 +116,24 @@ const AdminSettings = () => {
       if (settings) {
         const siteRow = settings.find((s) => s.key === "site");
         const propRow = settings.find((s) => s.key === "property_defaults");
-        if (siteRow) setSite(siteRow.value as unknown as SiteSettings);
+        if (siteRow) {
+          setSite((prev) => ({
+            ...prev,
+            ...(siteRow.value as Partial<SiteSettings>),
+            hero_property_id:
+              ((siteRow.value as Partial<SiteSettings>)?.hero_property_id as string | undefined) ?? "",
+          }));
+        }
         if (propRow) setPropDefaults(propRow.value as unknown as PropertyDefaults);
       }
+
+      const { data: props } = await supabase
+        .from("properties")
+        .select("id, title")
+        .eq("status", "active")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false });
+      setHeroOptions((props ?? []) as Array<{ id: string; title: string }>);
 
       // Load profile
       if (user) {
@@ -218,36 +266,6 @@ const AdminSettings = () => {
 
   const isAdmin = role === "admin";
 
-  const InputField = ({
-    label,
-    value,
-    onChange,
-    type = "text",
-    placeholder = "",
-    disabled = false,
-    autoComplete,
-  }: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    type?: string;
-    placeholder?: string;
-    disabled?: boolean;
-    autoComplete?: string;
-  }) => (
-    <div className="space-y-1.5">
-      <Label className="text-sm font-medium">{label}</Label>
-      <Input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        disabled={disabled}
-        autoComplete={autoComplete}
-      />
-    </div>
-  );
-
   return (
     <motion.div initial="hidden" animate="visible" variants={sectionAnim} className="max-w-3xl mx-auto pb-8 space-y-6">
       <div className="flex items-center gap-3">
@@ -288,6 +306,23 @@ const AdminSettings = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <InputField label={t("settings_site_name")} value={site.site_name} onChange={(v) => setSite({ ...site, site_name: v })} disabled={!isAdmin} />
+
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium">{t("settings_hero_property")}</Label>
+                <select
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  value={site.hero_property_id}
+                  onChange={(e) => setSite({ ...site, hero_property_id: e.target.value })}
+                  disabled={!isAdmin}
+                >
+                  <option value="">{t("settings_hero_property_auto")}</option>
+                  {heroOptions.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
               
               <Separator />
               <p className="text-sm font-medium text-muted-foreground">{t("settings_contact_info")}</p>

@@ -184,7 +184,7 @@ const AdminProperties = () => {
                   >
                     <td className="px-4 py-3">
                       {p.photos?.[0] ? (
-                        <img src={p.photos[0]} alt="" className="w-14 h-10 rounded-md object-cover ring-1 ring-border" />
+                        <img src={p.photos[0]} alt="" className="w-14 h-10 rounded-md object-cover ring-1 ring-border" loading="lazy" decoding="async" />
                       ) : (
                         <div className="w-14 h-10 rounded-md bg-muted flex items-center justify-center">
                           <ImageOff className="w-4 h-4 text-muted-foreground" />
@@ -257,7 +257,7 @@ const AdminProperties = () => {
               >
                 <div className="flex gap-3">
                   {p.photos?.[0] ? (
-                    <img src={p.photos[0]} alt="" className="w-20 h-16 rounded-lg object-cover ring-1 ring-border shrink-0" />
+                    <img src={p.photos[0]} alt="" className="w-20 h-16 rounded-lg object-cover ring-1 ring-border shrink-0" loading="lazy" decoding="async" />
                   ) : (
                     <div className="w-20 h-16 rounded-lg bg-muted flex items-center justify-center shrink-0">
                       <ImageOff className="w-5 h-5 text-muted-foreground" />

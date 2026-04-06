@@ -13,7 +13,7 @@ const ProtectedRoute = () => {
     );
   }
 
-  if (!user || (role !== "admin" && role !== "editor")) {
+  if (!user || role !== "admin") {
     return <Navigate to="/admin/login" replace />;
   }
 

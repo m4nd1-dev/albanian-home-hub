@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { formatPrice, getDiscountPercent } from "@/data/properties";
+import { formatPrice, getDiscountPercent, formatSquareMeters } from "@/data/properties";
 import { useProperty } from "@/hooks/use-properties";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -242,7 +242,7 @@ const PropertyDetail = () => {
           <h1 className="section-title">{t("property_not_found")}</h1>
           <p className="detail-desc" style={{ marginTop: 16 }}>{t("back_to_properties")}</p>
           <Link to="/properties" className="not-found-cta" style={{ marginTop: 24, display: "inline-block" }}>
-            View all listings
+            {t("property_view_all")}
           </Link>
         </section>
       </HavenShell>
@@ -275,7 +275,7 @@ const PropertyDetail = () => {
       toast.success(t("toast_message_sent"));
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to send inquiry";
+      const message = err instanceof Error ? err.message : t("inquiry_send_error");
       toast.error(message);
     } finally {
       setSending(false);
@@ -347,7 +347,7 @@ const PropertyDetail = () => {
                   <Bath className="w-4 h-4" /> {property.bathrooms} {t("bathrooms_label")}
                 </span>
                 <span className="detail-meta-item">
-                  <Maximize className="w-4 h-4" /> {property.squareMeters} m²
+                  <Maximize className="w-4 h-4" /> {formatSquareMeters(property.squareMeters)} m²
                 </span>
                 {property.floor != null && property.totalFloors != null && (
                   <span className="detail-meta-item">
@@ -375,7 +375,7 @@ const PropertyDetail = () => {
                   <h3 className="detail-subtitle">{t("virtual_tour_title")}</h3>
                   <div className="detail-iframe-wrap">
                     <iframe
-                      title="Virtual Tour"
+                      title={t("virtual_tour_iframe_title")}
                       width="100%"
                       height="400"
                       loading="lazy"
@@ -390,7 +390,7 @@ const PropertyDetail = () => {
               <div className="detail-iframe-wrap" style={{ position: "relative", minHeight: 280 }}>
                 {embeddedMapUrl && !mapEmbedFailed ? (
                     <iframe
-                      title="Property Location"
+                      title={t("map_iframe_title")}
                       width="100%"
                       height="280"
                       loading="lazy"
@@ -413,7 +413,7 @@ const PropertyDetail = () => {
                     }}
                   >
                     <MapPin className="w-5 h-5" style={{ color: "var(--gold)" }} />
-                    View on Google Maps
+                    {t("map_open_google")}
                   </a>
                 )}
               </div>
@@ -435,9 +435,11 @@ const PropertyDetail = () => {
               ) : (
                 <div className="detail-price">{formatPrice(property.priceOriginal)}</div>
               )}
-              <p className="detail-price-per-sqm">
-                {Math.round((property.priceDiscounted || property.priceOriginal) / property.squareMeters)} €/m²
-              </p>
+              {property.squareMeters > 0 && (
+                <p className="detail-price-per-sqm">
+                  {Math.round((property.priceDiscounted || property.priceOriginal) / property.squareMeters)} €/m²
+                </p>
+              )}
             </div>
 
             <h3 className="detail-inquiry-title">{t("inquiry_title")}</h3>

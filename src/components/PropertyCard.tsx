@@ -1,7 +1,14 @@
 import { Link } from "react-router-dom";
 import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
 import { motion } from "framer-motion";
-import { PropertyDisplay, formatPrice, getDiscountPercent } from "@/data/properties";
+import {
+  PropertyDisplay,
+  formatPrice,
+  getDiscountPercent,
+  formatCountForCard,
+  formatSquareMetersForCard,
+  PROPERTY_FIELD_LIMITS,
+} from "@/data/properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PropertyCardProps {
@@ -53,10 +60,19 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
             <h3 className="font-display text-base font-semibold text-foreground line-clamp-1 mb-2 group-hover:text-accent transition-colors">
               {property.title}
             </h3>
-            <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-              <span className="flex items-center gap-1"><BedDouble className="w-3.5 h-3.5" /> {property.rooms}</span>
-              <span className="flex items-center gap-1"><Bath className="w-3.5 h-3.5" /> {property.bathrooms}</span>
-              <span className="flex items-center gap-1"><Maximize className="w-3.5 h-3.5" /> {property.squareMeters} m²</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mb-3 min-w-0">
+              <span className="flex items-center gap-1 shrink-0">
+                <BedDouble className="w-3.5 h-3.5" />{" "}
+                {formatCountForCard(property.rooms, PROPERTY_FIELD_LIMITS.rooms.max)}
+              </span>
+              <span className="flex items-center gap-1 shrink-0">
+                <Bath className="w-3.5 h-3.5" />{" "}
+                {formatCountForCard(property.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}
+              </span>
+              <span className="flex items-center gap-1 min-w-0">
+                <Maximize className="w-3.5 h-3.5 shrink-0" />{" "}
+                <span className="truncate">{formatSquareMetersForCard(property.squareMeters)}</span>
+              </span>
             </div>
             <div className="flex items-baseline gap-2">
               {property.priceDiscounted ? (

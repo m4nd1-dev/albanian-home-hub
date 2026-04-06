@@ -1,16 +1,24 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useActiveProperties } from "@/hooks/use-properties";
 import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PropertyDisplay, formatPrice } from "@/data/properties";
+import {
+  PropertyDisplay,
+  formatPrice,
+  formatCountForCard,
+  formatSquareMetersForCard,
+  PROPERTY_FIELD_LIMITS,
+} from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
+const LISTING_SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
+
 const PRICE_MIN = 0;
 const PRICE_MAX = 500000;
-const PRICE_STEP = 5000;
+const PRICE_STEP = 0;
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -31,6 +39,10 @@ const Properties = () => {
   useScrollReveal(".haven-home");
 
   const { data: categories = [] } = useCategories();
+  const normalizedType = type === "all" ? "all" : type === "home" ? "house" : type;
+  const visibleCategories = normalizedType === "all"
+    ? categories
+    : categories.filter((category) => category.type === normalizedType);
 
   const filtered = useMemo<PropertyDisplay[]>(() => {
     let list = [...properties];
@@ -44,15 +56,15 @@ const Properties = () => {
           p.description.toLowerCase().includes(q)
       );
     }
-    if (type !== "all") list = list.filter((p) => p.type === type);
-    if (category !== "all") {
-      const parentCat = categories.find((c) => c.id === category);
-      if (parentCat && !parentCat.parent_id) {
-        const childIds = categories.filter((c) => c.parent_id === category).map((c) => c.id);
-        list = list.filter((p) => p.categoryId === category || (p.categoryId && childIds.includes(p.categoryId)));
+    if (type !== "all") {
+      if (type === "house") {
+        list = list.filter((p) => p.type === "house" || p.type === "home");
       } else {
-        list = list.filter((p) => p.categoryId === category);
+        list = list.filter((p) => p.type === type);
       }
+    }
+    if (category !== "all") {
+      list = list.filter((p) => p.categoryId === category);
     }
     list = list.filter((p) => {
       const price = p.priceDiscounted || p.priceOriginal;
@@ -73,7 +85,7 @@ const Properties = () => {
     });
 
     return list;
-  }, [properties, search, type, sort, minPrice, maxPrice, category, categories]);
+  }, [properties, search, type, sort, minPrice, maxPrice, category]);
 
   const minPercent = ((minPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
   const maxPercent = ((maxPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
@@ -86,23 +98,29 @@ const Properties = () => {
     setMaxPrice(Math.max(value, minPrice + PRICE_STEP));
   };
 
+  useEffect(() => {
+    if (category === "all") return;
+    const stillVisible = visibleCategories.some((cat) => cat.id === category);
+    if (!stillVisible) setCategory("all");
+  }, [category, visibleCategories]);
+
   return (
     <HavenShell activeNav="listings">
       <Helmet>
-        <title>Properties | Apro</title>
-        <meta name="description" content="Browse all property listings across Albania — apartments, villas, and homes for sale in Tirana, Durrës, Vlorë, and more." />
-        <meta property="og:title" content="Properties | Apro" />
-        <meta property="og:description" content="Browse all property listings across Albania." />
+        <title>{t("meta_properties_title")}</title>
+        <meta name="description" content={t("meta_properties_description")} />
+        <meta property="og:title" content={t("meta_properties_title")} />
+        <meta property="og:description" content={t("meta_properties_description")} />
       </Helmet>
       {/* LISTINGS HEADER + FILTERS */}
       <section className="section listings-main haven-reveal">
         <header className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
-              Browse
+              {t("nav_properties")}
             </div>
             <h1 className="section-title">
-              All <em>Listings</em>
+              {t("filter_all")} <em>{t("nav_properties")}</em>
             </h1>
           </div>
           <p className="results-count">
@@ -112,22 +130,23 @@ const Properties = () => {
 
         <div className="filters-bar">
           <div className="filter-group">
-            <label className="filter-label">Search</label>
+            <label className="filter-label">{t("filter_search_label")}</label>
             <input
               className="filter-input"
-              placeholder="Search by location or name"
+              placeholder={t("filter_search_placeholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               autoComplete="off"
             />
           </div>
           <div className="filter-group">
-            <label className="filter-label">Type</label>
+            <label className="filter-label">{t("filter_type")}</label>
             <select className="filter-select" value={type} onChange={(e) => setType(e.target.value)}>
-              <option value="all">All Types</option>
-              <option value="apartment">Apartment</option>
-              <option value="home">House</option>
-              <option value="villa">Villa</option>
+              <option value="all">{t("filter_all_types")}</option>
+              <option value="apartment">{t("type_apartment")}</option>
+              <option value="house">{t("type_house")}</option>
+              <option value="villa">{t("type_villa")}</option>
+              <option value="land">{t("type_land")}</option>
             </select>
           </div>
           {categories.length > 0 && (
@@ -135,22 +154,17 @@ const Properties = () => {
               <label className="filter-label">{t("filter_category")}</label>
               <select className="filter-select" value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="all">{t("filter_all_categories")}</option>
-                {categories.filter((c) => !c.parent_id).map((parent) => (
-                  <optgroup key={parent.id} label={parent.name}>
-                    <option value={parent.id}>{parent.name}</option>
-                    {categories.filter((c) => c.parent_id === parent.id).map((sub) => (
-                      <option key={sub.id} value={sub.id}>&nbsp;&nbsp;{sub.name}</option>
-                    ))}
-                  </optgroup>
+                {visibleCategories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
               </select>
             </div>
           )}
           <div className="filter-group filter-group-price">
-            <label className="filter-label">Price Range</label>
+            <label className="filter-label">{t("filter_price_range")}</label>
             <div className="price-range-values">
               <span>{formatPrice(minPrice)}</span>
-              <span>{formatPrice(maxPrice)}</span>
+              <span>{maxPrice >= PRICE_MAX ? t("filter_max") : formatPrice(maxPrice)}</span>
             </div>
             <div className="price-range-slider-wrap">
               <div className="price-range-track" />
@@ -166,7 +180,7 @@ const Properties = () => {
                 value={minPrice}
                 onChange={(e) => handleMinPriceChange(Number(e.target.value))}
                 className="price-range-input"
-                aria-label="Minimum price"
+                aria-label={t("filter_price_range")}
               />
               <input
                 type="range"
@@ -176,16 +190,16 @@ const Properties = () => {
                 value={maxPrice}
                 onChange={(e) => handleMaxPriceChange(Number(e.target.value))}
                 className="price-range-input"
-                aria-label="Maximum price"
+                aria-label={t("filter_price_range")}
               />
             </div>
           </div>
           <div className="filter-group">
-            <label className="filter-label">Sort</label>
+            <label className="filter-label">{t("filter_sort")}</label>
             <select className="filter-select" value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="price-asc">Price Ascending</option>
-              <option value="price-desc">Price Descending</option>
-              <option value="newest">Newest</option>
+              <option value="price-asc">{t("filter_price_asc")}</option>
+              <option value="price-desc">{t("filter_price_desc")}</option>
+              <option value="newest">{t("filter_newest")}</option>
             </select>
           </div>
           <button
@@ -200,7 +214,7 @@ const Properties = () => {
               setMaxPrice(PRICE_MAX);
             }}
           >
-            ✕ Reset
+            ✕ {t("filter_reset")}
           </button>
         </div>
 
@@ -212,24 +226,33 @@ const Properties = () => {
                 <div className="list-card-img">
                   <div className="prop-thumb swatch-1" />
                 </div>
-                <div className="list-card-name">Loading…</div>
+                <div className="list-card-name">{t("loading_label")}</div>
                 <div className="list-card-location">&nbsp;</div>
               </div>
             ))}
           </div>
         ) : filtered.length > 0 ? (
           <div className="prop-grid">
-            {filtered.map((p) => (
+            {filtered.map((p, i) => (
               <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
                 <div className="list-card-img">
-                  <img src={p.photos[0] || "/placeholder.svg"} alt={p.title} loading="lazy" decoding="async" />
+                  {p.photos[0] ? (
+                    <img src={p.photos[0]} alt={p.title} loading="lazy" decoding="async" />
+                  ) : (
+                    <div className={`prop-thumb ${LISTING_SWATCHES[i % LISTING_SWATCHES.length]}`} />
+                  )}
                 </div>
                 <div className="list-card-name">{p.title}</div>
                 <div className="list-card-location">📍 {p.location}</div>
                 <div className="prop-details">
-                  <span className="prop-detail">🛏 {p.rooms}</span>
-                  <span className="prop-detail">🛁 {p.bathrooms}</span>
-                  <span className="prop-detail">📐 {p.squareMeters} m²</span>
+                  <span className="prop-detail">
+                    🛏 {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("listing_card_beds")}
+                  </span>
+                  <span className="prop-detail">
+                    🛁 {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}{" "}
+                    {t("listing_card_baths")}
+                  </span>
+                  <span className="prop-detail">📐 {formatSquareMetersForCard(p.squareMeters)}</span>
                   <span className="list-card-price">
                     {formatPrice(p.priceDiscounted || p.priceOriginal)}
                   </span>

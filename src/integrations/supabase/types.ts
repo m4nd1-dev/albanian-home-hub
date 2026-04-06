@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      categories: {
+        Row: {
+          id: string
+          name: string
+          parent_id: string | null
+          type: string
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          parent_id?: string | null
+          type?: string
+          sort_order?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          parent_id?: string | null
+          type?: string
+          sort_order?: number
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -40,6 +74,7 @@ export type Database = {
           address: string
           amenities: string[] | null
           bathrooms: number
+          category_id: string | null
           created_at: string
           created_by: string | null
           deleted_at: string | null
@@ -66,6 +101,7 @@ export type Database = {
           address?: string
           amenities?: string[] | null
           bathrooms?: number
+          category_id?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null
@@ -92,6 +128,7 @@ export type Database = {
           address?: string
           amenities?: string[] | null
           bathrooms?: number
+          category_id?: string | null
           created_at?: string
           created_by?: string | null
           deleted_at?: string | null

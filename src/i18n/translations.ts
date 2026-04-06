@@ -3,13 +3,41 @@ export type Locale = "sq" | "en";
 export const translations = {
   // Map
   map_title: { sq: "Vendndodhja në Hartë", en: "Location on Map" },
+  map_open_google: { sq: "Shiko në Google Maps", en: "View on Google Maps" },
+  map_iframe_title: { sq: "Vendndodhja e Pronës", en: "Property Location" },
 
   // Navbar
   nav_home: { sq: "Kryefaqja", en: "Home" },
   nav_properties: { sq: "Pronat", en: "Properties" },
   nav_contact: { sq: "Kontakt", en: "Contact" },
+  nav_book_viewing: { sq: "Rezervo Vizitë", en: "Book a Viewing" },
+  nav_open_menu: { sq: "Hap menunë", en: "Open menu" },
+  nav_close_menu: { sq: "Mbyll menunë", en: "Close menu" },
+  nav_language: { sq: "Gjuha", en: "Language" },
 
   // Hero
+  meta_index_title: { sq: "Apro - Pasuri të Paluajtshme në Shqipëri", en: "Apro - Real Estate Albania" },
+  meta_index_description: {
+    sq: "Zbuloni apartamente, vila dhe prona premium për shitje në gjithë Shqipërinë. Shfletoni listimet në Tiranë, Durrës, Vlorë dhe më shumë.",
+    en: "Discover premium apartments, villas, and properties for sale across Albania. Browse listings in Tirana, Durrës, Vlorë, and more.",
+  },
+  meta_properties_title: { sq: "Pronat | Apro", en: "Properties | Apro" },
+  meta_properties_description: {
+    sq: "Shfletoni të gjitha listimet e pronave në Shqipëri - apartamente, vila dhe shtëpi për shitje në Tiranë, Durrës, Vlorë dhe më shumë.",
+    en: "Browse all property listings across Albania - apartments, villas, and homes for sale in Tirana, Durrës, Vlorë, and more.",
+  },
+  meta_contact_title: { sq: "Kontakt | Apro", en: "Contact | Apro" },
+  meta_contact_description: {
+    sq: "Na kontaktoni për të gjetur pronën tuaj të ëndrrave në Shqipëri.",
+    en: "Get in touch with Apro real estate - find your dream property in Albania.",
+  },
+  meta_privacy_title: { sq: "Politika e Privatësisë | Apro", en: "Privacy Policy | Apro" },
+  meta_privacy_description: {
+    sq: "Politika e privatësisë për Apro - si i trajtojmë të dhënat tuaja.",
+    en: "Privacy policy for Apro real estate - how we handle your data.",
+  },
+  meta_not_found_title: { sq: "Faqja nuk u gjet | Apro", en: "Page Not Found | Apro" },
+
   hero_title_1: { sq: "Gjeni Shtëpinë Tuaj", en: "Find Your" },
   hero_title_2: { sq: "të Ëndrrave", en: "Dream Home" },
   hero_subtitle: {
@@ -26,6 +54,55 @@ export const translations = {
   hero_stat_areas: { sq: "Zona", en: "Areas" },
 
   // Index
+  index_eyebrow_selection: { sq: "Përzgjedhja jonë", en: "Our Selection" },
+  index_eyebrow_process: { sq: "Procesi", en: "The Process" },
+  index_hero_eyebrow: { sq: "Prona Ekskluzive", en: "Exceptional Properties" },
+  index_hero_line_1: { sq: "Gjej", en: "Find Your" },
+  index_hero_line_2: { sq: "Strehën", en: "Perfect" },
+  index_hero_line_3: { sq: "Perfekte", en: "Haven" },
+  index_hero_subtitle: {
+    sq: "Shtëpi të përzgjedhura në adresat më të kërkuara. Aty ku arkitektura takon aspiratën.",
+    en: "Curated homes of distinction across the most sought-after addresses. Where architecture meets aspiration.",
+  },
+  index_hero_any_price: { sq: "Çdo Çmim", en: "Any Price" },
+  index_hero_under_50k: { sq: "Nën €50,000", en: "Under €50,000" },
+  index_hero_under_100k: { sq: "Nën €100,000", en: "Under €100,000" },
+  index_hero_under_200k: { sq: "Nën €200,000", en: "Under €200,000" },
+  index_hero_under_500k: { sq: "Nën €500,000", en: "Under €500,000" },
+  index_featured_label: { sq: "E Veçantë", en: "Featured" },
+  index_view_all_listings: { sq: "Shiko të gjitha pronat", en: "View all listings" },
+  index_stats_active_listings: { sq: "Prona Aktive", en: "Active Listings" },
+  index_stats_client_satisfaction: { sq: "Kënaqësi e Klientit", en: "Client Satisfaction" },
+  index_stats_properties_sold: { sq: "Prona të Shitura", en: "Properties Sold" },
+  index_process_heading_line_1: { sq: "Pa Probleme nga", en: "Seamless from" },
+  index_process_heading_line_2: { sq: "Kërkimi te Çelësat", en: "Search to Keys" },
+  index_marquee_1: { sq: "Suita Penthouse", en: "Penthouse Suites" },
+  index_marquee_2: { sq: "Prona Bregdetare", en: "Waterfront Estates" },
+  index_marquee_3: { sq: "Shtëpi Historike", en: "Historic Townhouses" },
+  index_marquee_4: { sq: "Vila Moderne", en: "Modern Villas" },
+  index_marquee_5: { sq: "Rezidenca në Natyrë", en: "Country Retreats" },
+  index_marquee_6: { sq: "Lofte Urbane", en: "Urban Lofts" },
+  index_marquee_7: { sq: "Ishuj Privatë", en: "Private Islands" },
+  index_process_step_1_title: { sq: "Na Tregoni Vizionin Tuaj", en: "Tell Us Your Vision" },
+  index_process_step_1_desc: {
+    sq: "Ndani stilin tuaj të jetesës dhe kërkesat. Këshilltarët tanë përgatisin kërkim të personalizuar për ju.",
+    en: "Share your lifestyle and requirements. Our advisors craft a bespoke search tailored to you.",
+  },
+  index_process_step_2_title: { sq: "Përzgjedhje e Kuruar", en: "Curated Selection" },
+  index_process_step_2_desc: {
+    sq: "Ju paraqesim vetëm prona që përputhen vërtet me kriteret tuaja - pa zhurmë, pa humbje kohe.",
+    en: "We present only properties that truly match your criteria - no noise, no wasted time.",
+  },
+  index_process_step_3_title: { sq: "Vizita Private", en: "Private Viewings" },
+  index_process_step_3_desc: {
+    sq: "Përjetoni çdo pronë me ritmin tuaj, me një këshilltar të dedikuar pranë jush.",
+    en: "Experience each property at your own pace with a dedicated advisor by your side.",
+  },
+  index_process_step_4_title: { sq: "Mbyllje pa Vështirësi", en: "Seamless Close" },
+  index_process_step_4_desc: {
+    sq: "Nga oferta te çelësat, ekipi ynë menaxhon çdo detaj që ju të fokusoheni te ajo që ka rëndësi.",
+    en: "From offer to keys, our team handles every detail so you can focus on what matters.",
+  },
   featured_title: { sq: "Pronat e", en: "Featured" },
   featured_highlight: { sq: "Veçanta", en: "Properties" },
   featured_subtitle: { sq: "Zgjedhjet tona më të mira për ju", en: "Our top picks for you" },
@@ -48,6 +125,15 @@ export const translations = {
   filter_all: { sq: "Të gjitha", en: "All" },
   filter_apartments: { sq: "Apartamente", en: "Apartments" },
   filter_homes: { sq: "Shtëpi", en: "Homes" },
+  filter_type: { sq: "Tipi", en: "Type" },
+  filter_search_label: { sq: "Kërko", en: "Search" },
+  filter_search_placeholder: { sq: "Kërko sipas vendndodhjes ose emrit", en: "Search by location or name" },
+  filter_price_range: { sq: "Intervali i Çmimit", en: "Price Range" },
+  filter_sort: { sq: "Renditja", en: "Sort" },
+  filter_reset: { sq: "Rivendos", en: "Reset" },
+  filter_all_types: { sq: "Të gjitha llojet", en: "All Types" },
+  filter_max: { sq: "MAKS", en: "MAX" },
+  loading_label: { sq: "Duke ngarkuar...", en: "Loading..." },
   filter_price_asc: { sq: "Çmimi: Ulët → Lartë", en: "Price: Low → High" },
   filter_price_desc: { sq: "Çmimi: Lartë → Ulët", en: "Price: High → Low" },
   filter_newest: { sq: "Më të rejat", en: "Newest" },
@@ -59,9 +145,13 @@ export const translations = {
   type_apartment: { sq: "Apartament", en: "Apartment" },
   type_home: { sq: "Shtëpi", en: "Home" },
   sold_label: { sq: "Shitur", en: "Sold" },
+  listing_card_beds: { sq: "dhoma", en: "beds" },
+  listing_card_baths: { sq: "banjo", en: "baths" },
 
   // Property Detail
   property_not_found: { sq: "Prona nuk u gjet", en: "Property not found" },
+  property_view_all: { sq: "Shiko të gjitha pronat", en: "View all listings" },
+  inquiry_send_error: { sq: "Dërgimi i kërkesës dështoi", en: "Failed to send inquiry" },
   back_to_properties: { sq: "Kthehu te pronat", en: "Back to properties" },
   views_label: { sq: "shikime", en: "views" },
   rooms_label: { sq: "Dhoma", en: "Rooms" },
@@ -81,6 +171,11 @@ export const translations = {
 
   // Contact
   contact_title: { sq: "Na Kontaktoni", en: "Contact Us" },
+  contact_eyebrow: { sq: "Na Kontaktoni", en: "Get in Touch" },
+  contact_heading_line_1: { sq: "Le të Gjejmë Shtëpinë Tuaj", en: "Let's Find Your" },
+  contact_heading_line_2: { sq: "e Ëndrrave", en: "Dream Home" },
+  contact_address_value: { sq: "Tiranë, Shqipëri", en: "Tirana, Albania" },
+  contact_send_error: { sq: "Dërgimi i mesazhit dështoi", en: "Failed to send message" },
   contact_subtitle: {
     sq: "Keni pyetje? Na shkruani dhe do t'ju përgjigjemi sa më shpejt.",
     en: "Have questions? Write to us and we'll respond as soon as possible.",
@@ -93,7 +188,82 @@ export const translations = {
   contact_send: { sq: "Dërgo", en: "Send" },
   contact_toast: { sq: "Mesazhi u dërgua me sukses!", en: "Message sent successfully!" },
 
+  // Privacy
+  privacy_eyebrow: { sq: "Ligjore", en: "Legal" },
+  privacy_title: { sq: "Politika e Privatësisë", en: "Privacy Policy" },
+  privacy_last_updated: { sq: "Përditësuar së fundmi: Mars 2026", en: "Last updated: March 2026" },
+  privacy_overview_title: { sq: "Përmbledhje", en: "Overview" },
+  privacy_overview_body: {
+    sq: "Apro (\"ne\", \"na\") është një platformë listimesh të pasurive të paluajtshme. Ne respektojmë privatësinë tuaj dhe jemi të përkushtuar të mbrojmë të dhënat tuaja personale. Kjo politikë shpjegon çfarë informacioni mbledhim, si e përdorim dhe të drejtat tuaja.",
+    en: "Apro (\"we\", \"us\") is a real estate listing platform. We respect your privacy and are committed to protecting your personal data. This policy explains what information we collect, how we use it, and your rights.",
+  },
+  privacy_collect_title: { sq: "Informacioni që Mbledhim", en: "Information We Collect" },
+  privacy_collect_label: { sq: "Dërgimet nga formulari i kontaktit:", en: "Contact form submissions:" },
+  privacy_collect_body: {
+    sq: "Kur dërgoni formularin e kontaktit ose një kërkesë për pronë, mbledhim emrin, email-in, numrin e telefonit (opsional) dhe mesazhin. Këto të dhëna ruhen në mënyrë të sigurt për të na lejuar t'ju përgjigjemi.",
+    en: "When you submit the contact form or a property inquiry, we collect your name, email address, phone number (optional), and message. This data is stored securely to allow us to respond to your inquiry.",
+  },
+  privacy_storage_title: { sq: "Ruajtja në Shfletues", en: "Browser Storage" },
+  privacy_storage_intro: {
+    sq: "Ne përdorim ruajtjen lokale të shfletuesit tuaj për dy qëllime rreptësisht të nevojshme:",
+    en: "We use your browser's local storage for two strictly necessary purposes:",
+  },
+  privacy_storage_item_auth_label: { sq: "Sesioni i autentikimit", en: "Authentication session" },
+  privacy_storage_item_auth_body: { sq: "mban përdoruesit admin të identifikuar mes vizitave.", en: "keeps admin users logged in between visits." },
+  privacy_storage_item_lang_label: { sq: "Preferenca e gjuhës", en: "Language preference" },
+  privacy_storage_item_lang_body: { sq: "kujton gjuhën e zgjedhur (Shqip ose Anglisht).", en: "remembers your chosen language (Albanian or English)." },
+  privacy_storage_note: {
+    sq: "Këto janë funksionale dhe nuk ju gjurmojnë. Ne nuk përdorim cookie për reklamim ose gjurmim.",
+    en: "These are functional and do not track you. We do not use cookies for advertising or tracking.",
+  },
+  privacy_analytics_title: { sq: "Analitika", en: "Analytics" },
+  privacy_analytics_prefix: { sq: "Ne përdorim", en: "We use" },
+  privacy_analytics_body: {
+    sq: "Ne përdorim Plausible Analytics, një mjet analitik miqësor ndaj privatësisë. Plausible nuk përdor cookie, nuk mbledh të dhëna personale dhe nuk ju gjurmon në faqe të ndryshme. Të gjitha të dhënat janë të agreguara dhe anonime. Pëlqimi për cookie nuk kërkohet.",
+    en: "We use Plausible Analytics, a privacy-friendly analytics tool. Plausible does not use cookies, does not collect personal data, and does not track you across websites. All data is aggregated and anonymous. No cookie consent is required.",
+  },
+  privacy_third_party_title: { sq: "Shërbime të Palëve të Treta", en: "Third-Party Services" },
+  privacy_third_party_intro: { sq: "Ne përdorim shërbimet e mëposhtme të jashtme:", en: "We use the following external services:" },
+  privacy_third_party_supabase: { sq: "bazë të dhënash dhe infrastrukturë autentikimi.", en: "database and authentication infrastructure." },
+  privacy_third_party_fonts: { sq: "shpërndarje e fonteve në web (pa cookie, pa gjurmim).", en: "web font delivery (no cookies, no tracking)." },
+  privacy_third_party_maps: { sq: "harta të integruara në faqet e pronave.", en: "embedded maps on property pages." },
+  privacy_third_party_plausible: { sq: "analitikë web miqësore ndaj privatësisë.", en: "privacy-friendly website analytics." },
+  privacy_third_party_note: {
+    sq: "Ne nuk shesim, japim me qira apo ndajmë të dhënat tuaja personale me palë të treta për qëllime marketingu.",
+    en: "We do not sell, rent, or share your personal data with third parties for marketing purposes.",
+  },
+  privacy_rights_title: { sq: "Të Drejtat Tuaja", en: "Your Rights" },
+  privacy_rights_body_1: {
+    sq: "Sipas ligjeve në fuqi për mbrojtjen e të dhënave (përfshirë GDPR), ju keni të drejtë të aksesoni, korrigjoni ose fshini të dhënat tuaja personale. Për t'i ushtruar këto të drejta, ju lutem na kontaktoni përmes",
+    en: "Under applicable data protection laws (including GDPR), you have the right to access, correct, or delete your personal data. To exercise these rights, please contact us via",
+  },
+  privacy_rights_contact_link: { sq: "faqes së kontaktit", en: "contact page" },
+  privacy_changes_title: { sq: "Ndryshime në Këtë Politikë", en: "Changes to This Policy" },
+  privacy_changes_body: {
+    sq: "Ne mund ta përditësojmë këtë politikë herë pas here. Çdo ndryshim do të pasqyrohet në këtë faqe me datë të përditësuar.",
+    en: "We may update this policy from time to time. Any changes will be reflected on this page with an updated date.",
+  },
+
   // Footer
+  footer_discover: { sq: "Zbulo", en: "Discover" },
+  footer_company: { sq: "Kompania", en: "Company" },
+  footer_connect: { sq: "Lidhu", en: "Connect" },
+  footer_buy_home: { sq: "Bli Shtëpi", en: "Buy a Home" },
+  footer_rent_home: { sq: "Merr me Qira", en: "Rent a Home" },
+  footer_new_developments: { sq: "Zhvillime të Reja", en: "New Developments" },
+  footer_about_haven: { sq: "Rreth Haven", en: "About Haven" },
+  footer_our_advisors: { sq: "Këshilltarët Tanë", en: "Our Advisors" },
+  footer_careers: { sq: "Karriera", en: "Careers" },
+  footer_instagram: { sq: "Instagram", en: "Instagram" },
+  footer_linkedin: { sq: "LinkedIn", en: "LinkedIn" },
+  footer_newsletter: { sq: "Buletini", en: "Newsletter" },
+  footer_tagline_haven: {
+    sq: "Prona të jashtëzakonshme për njerëz të jashtëzakonshëm. Që nga 1998. Të besuar nga blerës kërkues në mbarë botën.",
+    en: "Exceptional properties for exceptional people. Est. 1998. Trusted by discerning buyers worldwide.",
+  },
+  footer_rights_haven: { sq: "© 2026 Haven Real Estate. Të gjitha të drejtat e rezervuara.", en: "© 2026 Haven Real Estate. All rights reserved." },
+  footer_privacy: { sq: "Privatësia", en: "Privacy" },
+  footer_terms: { sq: "Kushtet", en: "Terms" },
   footer_desc: {
     sq: "Gjeni shtëpinë tuaj të ëndrrave në Shqipëri. Apartamente dhe shtëpi me çmimet më të mira.",
     en: "Find your dream home in Albania. Apartments and homes at the best prices.",
@@ -104,6 +274,7 @@ export const translations = {
 
   // 404
   not_found_title: { sq: "Faqja nuk u gjet", en: "Page not found" },
+  not_found_eyebrow: { sq: "Faqja nuk u gjet", en: "Page not found" },
   not_found_link: { sq: "Kthehu në Kryefaqje", en: "Return to Home" },
 
   // Admin
@@ -162,6 +333,18 @@ export const translations = {
   form_details: { sq: "Detajet", en: "Details" },
   form_rooms: { sq: "Dhoma", en: "Rooms" },
   form_bathrooms: { sq: "Banjo", en: "Bathrooms" },
+  form_validation_rooms_range: {
+    sq: "Numri i dhomave duhet të jetë 1–50.",
+    en: "Rooms must be between 1 and 50.",
+  },
+  form_validation_bathrooms_range: {
+    sq: "Numri i banjove duhet të jetë 0–30.",
+    en: "Bathrooms must be between 0 and 30.",
+  },
+  form_validation_sqm_range: {
+    sq: "Sipërfaqja (m²) duhet të jetë 1–100.000.",
+    en: "Square meters must be between 1 and 100,000.",
+  },
   form_floor: { sq: "Kati", en: "Floor" },
   form_price_section: { sq: "Çmimi", en: "Price" },
   form_price_original: { sq: "Çmimi Origjinal (€)", en: "Original Price (€)" },
@@ -170,6 +353,7 @@ export const translations = {
   form_gmaps_label: { sq: "Google Maps URL", en: "Google Maps URL" },
   form_virtual_tour_label: { sq: "URL e Turit Virtual", en: "Virtual Tour URL" },
   virtual_tour_title: { sq: "Tur Virtual", en: "Virtual Tour" },
+  virtual_tour_iframe_title: { sq: "Tur Virtual", en: "Virtual Tour" },
   form_virtual_tour_helper: { sq: "Vendosni linkun e turit virtual (p.sh. Matterport, 360°, etj.)", en: "Paste the virtual tour link (e.g. Matterport, 360°, etc.)" },
   form_gmaps_helper_title: { sq: "Si të merrni URL-në e embed nga Google Maps:", en: "How to get the embed URL from Google Maps:" },
   form_gmaps_step1: { sq: "Hapni Google Maps dhe gjeni vendndodhjen", en: "Open Google Maps and find the location" },
@@ -204,6 +388,24 @@ export const translations = {
   amenity_storage: { sq: "Depo", en: "Storage" },
   amenity_renovated: { sq: "Rinovuar", en: "Renovated" },
 
+  // Categories
+  admin_categories: { sq: "Kategoritë", en: "Categories" },
+  categories_title: { sq: "Menaxho Kategoritë", en: "Manage Categories" },
+  categories_subtitle: { sq: "Shto, ndrysho ose fshi kategoritë dhe nënkategoritë", en: "Add, edit, or remove categories and subcategories" },
+  category_name: { sq: "Emri i kategorisë", en: "Category name" },
+  category_parent: { sq: "Kategoria prind", en: "Parent category" },
+  category_none: { sq: "Asnjë (kategori kryesore)", en: "None (top-level category)" },
+  category_add: { sq: "Shto Kategori", en: "Add Category" },
+  category_added: { sq: "Kategoria u shtua!", en: "Category added!" },
+  category_updated: { sq: "Kategoria u përditësua!", en: "Category updated!" },
+  category_deleted: { sq: "Kategoria u fshi!", en: "Category deleted!" },
+  category_confirm_delete: { sq: "Jeni i sigurt që doni ta fshini këtë kategori?", en: "Are you sure you want to delete this category?" },
+  category_no_categories: { sq: "Nuk ka kategori ende.", en: "No categories yet." },
+  form_category_label: { sq: "Kategoria", en: "Category" },
+  form_category_none: { sq: "Pa kategori", en: "No category" },
+  filter_category: { sq: "Kategoria", en: "Category" },
+  filter_all_categories: { sq: "Të gjitha kategoritë", en: "All categories" },
+
   // Settings
   admin_settings: { sq: "Cilësimet", en: "Settings" },
   settings_subtitle: { sq: "Menaxho cilësimet e faqes dhe profilit", en: "Manage site and profile settings" },
@@ -212,6 +414,8 @@ export const translations = {
   settings_property_defaults: { sq: "Parazgjedhjet e Pronave", en: "Property Defaults" },
   settings_site_desc: { sq: "Cilësimet e përgjithshme të faqes", en: "General site configuration" },
   settings_site_name: { sq: "Emri i Faqes", en: "Site Name" },
+  settings_hero_property: { sq: "Prona Hero në Kryefaqe", en: "Homepage Hero Property" },
+  settings_hero_property_auto: { sq: "Automatike (Featured)", en: "Automatic (Featured)" },
   settings_contact_info: { sq: "Informacioni i Kontaktit", en: "Contact Information" },
   settings_email: { sq: "Email", en: "Email" },
   settings_phone: { sq: "Telefon", en: "Phone" },

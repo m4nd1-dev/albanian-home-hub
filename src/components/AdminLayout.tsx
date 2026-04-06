@@ -2,18 +2,18 @@ import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2, Home, List, Users, LogOut, Settings, Menu, X } from "lucide-react";
+import { Building2, Home, List, FolderTree, LogOut, Settings, Menu, X } from "lucide-react";
 
 const AdminLayout = () => {
-  const { role, signOut, user } = useAuth();
+  const { signOut, user } = useAuth();
   const location = useLocation();
-  const { t } = useLanguage();
+  const { t, locale, setLocale } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = [
     { to: "/admin", label: t("admin_dashboard"), icon: Home, end: true },
     { to: "/admin/properties", label: t("admin_properties"), icon: List },
-    { to: "/admin/users", label: t("admin_users"), icon: Users, adminOnly: true },
+    { to: "/admin/categories", label: t("admin_categories"), icon: FolderTree },
     { to: "/admin/settings", label: t("admin_settings"), icon: Settings },
   ];
 
@@ -35,6 +35,24 @@ const AdminLayout = () => {
             Apro<span className="text-accent">.</span> Admin
           </span>
         </Link>
+        <div className="ml-auto inline-flex rounded-md border border-border overflow-hidden" role="group" aria-label={t("nav_language")}>
+          <button
+            type="button"
+            className={`px-2 py-1 text-[11px] font-medium ${locale === "sq" ? "bg-accent text-accent-foreground" : "bg-transparent text-muted-foreground"}`}
+            onClick={() => setLocale("sq")}
+            aria-pressed={locale === "sq"}
+          >
+            SQ
+          </button>
+          <button
+            type="button"
+            className={`px-2 py-1 text-[11px] font-medium border-l border-border ${locale === "en" ? "bg-accent text-accent-foreground" : "bg-transparent text-muted-foreground"}`}
+            onClick={() => setLocale("en")}
+            aria-pressed={locale === "en"}
+          >
+            EN
+          </button>
+        </div>
       </div>
 
       {/* Overlay */}
@@ -61,7 +79,6 @@ const AdminLayout = () => {
 
         <nav className="flex-1 p-3 space-y-1">
           {navItems.map((item) => {
-            if (item.adminOnly && role !== "admin") return null;
             const active = isActive(item.to, item.end);
             return (
               <Link
@@ -80,6 +97,26 @@ const AdminLayout = () => {
         </nav>
 
         <div className="p-3 border-t border-border">
+          <div className="mb-2 px-3">
+            <div className="inline-flex rounded-md border border-border overflow-hidden" role="group" aria-label={t("nav_language")}>
+              <button
+                type="button"
+                className={`px-2.5 py-1 text-[11px] font-medium ${locale === "sq" ? "bg-accent text-accent-foreground" : "bg-transparent text-muted-foreground hover:bg-muted"}`}
+                onClick={() => setLocale("sq")}
+                aria-pressed={locale === "sq"}
+              >
+                SQ
+              </button>
+              <button
+                type="button"
+                className={`px-2.5 py-1 text-[11px] font-medium border-l border-border ${locale === "en" ? "bg-accent text-accent-foreground" : "bg-transparent text-muted-foreground hover:bg-muted"}`}
+                onClick={() => setLocale("en")}
+                aria-pressed={locale === "en"}
+              >
+                EN
+              </button>
+            </div>
+          </div>
           <div className="text-xs text-muted-foreground mb-2 px-3 truncate">{user?.email}</div>
           <button
             onClick={signOut}

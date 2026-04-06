@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "../pages/haven-home.css";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type ActiveNav = "home" | "listings" | "contact";
 
@@ -12,6 +13,7 @@ interface HavenShellProps {
 const HavenShell = ({ children, activeNav }: HavenShellProps) => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t, locale, setLocale } = useLanguage();
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -48,7 +50,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
         <button
           type="button"
           className="nav-hamburger"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={mobileMenuOpen ? t("nav_close_menu") : t("nav_open_menu")}
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((v) => !v)}
         >
@@ -60,24 +62,44 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
         <ul className="nav-links">
           <li>
             <Link to="/" className={activeNav === "home" ? "active" : ""}>
-              Home
+              {t("nav_home")}
             </Link>
           </li>
           <li>
             <Link to="/properties" className={activeNav === "listings" ? "active" : ""}>
-              Listings
+              {t("nav_properties")}
             </Link>
           </li>
           <li>
             <Link to="/contact" className={activeNav === "contact" ? "active" : ""}>
-              Contact
+              {t("nav_contact")}
             </Link>
           </li>
         </ul>
 
-        <Link to="/contact" className="nav-cta">
-          Book a Viewing
-        </Link>
+        <div className="nav-actions">
+          <Link to="/contact" className="nav-cta">
+            {t("nav_book_viewing")}
+          </Link>
+          <div className="nav-locale" role="group" aria-label={t("nav_language")}>
+            <button
+              type="button"
+              className={`nav-locale-btn ${locale === "sq" ? "active" : ""}`}
+              onClick={() => setLocale("sq")}
+              aria-pressed={locale === "sq"}
+            >
+              SQ
+            </button>
+            <button
+              type="button"
+              className={`nav-locale-btn ${locale === "en" ? "active" : ""}`}
+              onClick={() => setLocale("en")}
+              aria-pressed={locale === "en"}
+            >
+              EN
+            </button>
+          </div>
+        </div>
       </nav>
 
       {children}
@@ -91,23 +113,41 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div className="nav-mobile-panel" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="nav-mobile-close" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+            <button type="button" className="nav-mobile-close" onClick={() => setMobileMenuOpen(false)} aria-label={t("nav_close_menu")}>
               <span aria-hidden>×</span>
             </button>
 
             <div className="nav-mobile-items">
               <button type="button" className="nav-mobile-item" onClick={() => go("/")}>
-                Home
+                {t("nav_home")}
               </button>
               <button type="button" className="nav-mobile-item" onClick={() => go("/properties")}>
-                Listings
+                {t("nav_properties")}
               </button>
               <button type="button" className="nav-mobile-item" onClick={() => go("/contact")}>
-                Contact
+                {t("nav_contact")}
               </button>
               <button type="button" className="nav-mobile-item nav-mobile-cta" onClick={() => go("/contact")}>
-                Book a Viewing
+                {t("nav_book_viewing")}
               </button>
+              <div className="nav-mobile-locale" role="group" aria-label={t("nav_language")}>
+                <button
+                  type="button"
+                  className={`nav-mobile-item nav-mobile-locale-btn ${locale === "sq" ? "active" : ""}`}
+                  onClick={() => setLocale("sq")}
+                  aria-pressed={locale === "sq"}
+                >
+                  SQ
+                </button>
+                <button
+                  type="button"
+                  className={`nav-mobile-item nav-mobile-locale-btn ${locale === "en" ? "active" : ""}`}
+                  onClick={() => setLocale("en")}
+                  aria-pressed={locale === "en"}
+                >
+                  EN
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -120,54 +160,58 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
               HA<span>V</span>EN
             </span>
             <p className="footer-tagline">
-              Exceptional properties for exceptional people. Est. 1998. Trusted by discerning buyers worldwide.
+              {t("footer_tagline_haven")}
             </p>
           </div>
           <div className="footer-col">
-            <h4>Discover</h4>
+            <h4>{t("footer_discover")}</h4>
             <ul>
               <li>
                 <button type="button" className="bg-transparent border-0 p-0 text-left" onClick={() => navigate("/properties")}>
-                  Buy a Home
+                  {t("footer_buy_home")}
                 </button>
               </li>
               <li>
                 <button type="button" className="bg-transparent border-0 p-0 text-left" onClick={() => navigate("/properties")}>
-                  Rent a Home
+                  {t("footer_rent_home")}
                 </button>
               </li>
               <li>
                 <button type="button" className="bg-transparent border-0 p-0 text-left" onClick={() => navigate("/properties")}>
-                  New Developments
+                  {t("footer_new_developments")}
                 </button>
               </li>
             </ul>
           </div>
           <div className="footer-col">
-            <h4>Company</h4>
+            <h4>{t("footer_company")}</h4>
             <ul>
-              <li><span>About Haven</span></li>
-              <li><span>Our Advisors</span></li>
-              <li><span>Careers</span></li>
+              <li><span>{t("footer_about_haven")}</span></li>
+              <li><span>{t("footer_our_advisors")}</span></li>
+              <li><span>{t("footer_careers")}</span></li>
               <li>
                 <button type="button" className="bg-transparent border-0 p-0 text-left" onClick={() => navigate("/contact")}>
-                  Contact
+                  {t("nav_contact")}
                 </button>
               </li>
             </ul>
           </div>
           <div className="footer-col">
-            <h4>Connect</h4>
+            <h4>{t("footer_connect")}</h4>
             <ul>
-              <li><span>Instagram</span></li>
-              <li><span>LinkedIn</span></li>
-              <li><span>Newsletter</span></li>
+              <li><span>{t("footer_instagram")}</span></li>
+              <li><span>{t("footer_linkedin")}</span></li>
+              <li><span>{t("footer_newsletter")}</span></li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Haven Real Estate. All rights reserved.</span>
-          <span>Privacy · Terms</span>
+          <span>{t("footer_rights_haven")}</span>
+          <span>
+            <button type="button" className="bg-transparent border-0 p-0" style={{ cursor: "pointer", color: "inherit" }} onClick={() => navigate("/privacy")}>{t("footer_privacy")}</button>
+            {" · "}
+            <span>{t("footer_terms")}</span>
+          </span>
         </div>
       </footer>
     </div>
