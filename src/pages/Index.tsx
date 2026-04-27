@@ -2,14 +2,10 @@ import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import HavenShell from "@/components/HavenShell";
+import PropertyCard, { PropertyCardSkeleton } from "@/components/PropertyCard";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useFeaturedProperties, useActiveProperties } from "@/hooks/use-properties";
-import {
-  formatPrice,
-  formatCountForCard,
-  formatSquareMetersForCard,
-  PROPERTY_FIELD_LIMITS,
-} from "@/data/properties";
+import { formatPrice, getDisplayPrice } from "@/data/properties";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -53,9 +49,10 @@ const Index = () => {
     };
   }, [locale]);
 
-  const { data: featured = [] } = useFeaturedProperties();
-  const { data: allActive = [] } = useActiveProperties();
+  const { data: featured = [], isLoading: featuredLoading } = useFeaturedProperties();
+  const { data: allActive = [], isLoading: activeLoading } = useActiveProperties();
   const listings = featured.length > 0 ? featured.slice(0, 6) : allActive.slice(0, 3);
+  const listingsLoading = featuredLoading || activeLoading;
   const [heroOverrideId, setHeroOverrideId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -197,7 +194,7 @@ const Index = () => {
               <div className="hc-label">{t("index_featured_label")}</div>
               <div className="hc-name">{heroFeatured.title}</div>
               <div className="hc-price">
-                <strong>{formatPrice(heroFeatured.priceDiscounted || heroFeatured.priceOriginal)}</strong>
+                <strong>{formatPrice(getDisplayPrice(heroFeatured))}</strong>
                 {" · "}{heroFeatured.rooms} bed · {heroFeatured.bathrooms} bath
               </div>
             </button>
@@ -243,55 +240,29 @@ const Index = () => {
           </button>
         </div>
 
-        <div className="prop-grid">
-          {listings.length === 0
-            ? [0, 1, 2].map((i) => (
-                <div key={i} className="prop-card">
-                  <div className="prop-img">
-                    <div className={`prop-thumb ${SWATCHES[i]}`} />
-                  </div>
-                  <div className="prop-name" style={{ color: "var(--sand)" }}>{t("loading_label")}</div>
-                  <div className="prop-loc">&nbsp;</div>
-                </div>
-              ))
-            : listings.map((p, i) => (
-                <article
+        {listingsLoading ? (
+          <div className="prop-grid">
+            {[0, 1, 2].map((i) => (
+              <PropertyCardSkeleton key={i} swatchClassName={SWATCHES[i]} />
+            ))}
+          </div>
+        ) : listings.length > 0 ? (
+          <div className="prop-grid">
+            {listings.map((p, i) => (
+                <PropertyCard
                   key={p.id}
-                  className="prop-card"
-                  onClick={() => navigate(`/property/${p.id}`)}
-                >
-                  <div className="prop-img">
-                    {p.photos[0] ? (
-                      <img
-                        className="prop-thumb"
-                        src={p.photos[0]}
-                        alt={p.title}
-                        style={{ objectFit: "cover" }}
-                        loading={i === 0 ? "eager" : "lazy"}
-                        decoding="async"
-                        {...(i === 0 ? { fetchpriority: "high" } : {})}
-                      />
-                    ) : (
-                      <div className={`prop-thumb ${SWATCHES[i % SWATCHES.length]}`} />
-                    )}
-                    {p.isFeatured && <div className="prop-badge">{t("index_featured_label")}</div>}
-                  </div>
-                  <div className="prop-name">{p.title}</div>
-                  <div className="prop-loc">📍 {p.location}</div>
-                  <div className="prop-details">
-                    <span className="prop-detail">
-                      🛏 {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("listing_card_beds")}
-                    </span>
-                    <span className="prop-detail">
-                      🛁 {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}{" "}
-                      {t("listing_card_baths")}
-                    </span>
-                    <span className="prop-detail">📐 {formatSquareMetersForCard(p.squareMeters)}</span>
-                    <span className="prop-price">{formatPrice(p.priceDiscounted || p.priceOriginal)}</span>
-                  </div>
-                </article>
-              ))}
-        </div>
+                  property={p}
+                  index={i}
+                  swatchClassName={SWATCHES[i % SWATCHES.length]}
+                />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <p className="empty-state-title">{t("no_results")}</p>
+            <p className="empty-state-sub">{t("no_results_hint")}</p>
+          </div>
+        )}
       </section>
 
       {/* HOW IT WORKS */}

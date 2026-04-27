@@ -4,6 +4,7 @@ import { Building2, Eye, Home, TrendingUp } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Tables } from "@/integrations/supabase/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatPrice } from "@/data/properties";
 
 const AdminDashboard = () => {
   const [properties, setProperties] = useState<Tables<"properties">[]>([]);
@@ -140,7 +141,7 @@ const AdminDashboard = () => {
                 <td className="px-4 py-3 text-foreground font-medium">{p.title}</td>
                 <td className="px-4 py-3 text-muted-foreground">{p.location}</td>
                 <td className="px-4 py-3 text-foreground">
-                  {new Intl.NumberFormat("de-DE").format(p.price_original)} €
+                  {formatPrice(p.price_original)}
                 </td>
                 <td className="px-4 py-3">
                   <span
@@ -196,7 +197,7 @@ const AdminDashboard = () => {
             </div>
             <div className="text-xs text-muted-foreground mb-2">{p.location}</div>
             <div className="text-sm text-foreground font-semibold">
-              {new Intl.NumberFormat("de-DE").format(p.price_original)} €
+              {formatPrice(p.price_original)}
             </div>
           </div>
         ))}

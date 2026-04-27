@@ -1,18 +1,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useActiveProperties } from "@/hooks/use-properties";
 import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
-import {
-  PropertyDisplay,
-  formatPrice,
-  formatCountForCard,
-  formatSquareMetersForCard,
-  PROPERTY_FIELD_LIMITS,
-} from "@/data/properties";
+import { PropertyDisplay, formatPrice } from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import PropertyCard, { PropertyCardSkeleton } from "@/components/PropertyCard";
 
 const LISTING_SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
@@ -33,7 +28,6 @@ const Properties = () => {
   );
   const [category, setCategory] = useState("all");
   const { t } = useLanguage();
-  const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
   useScrollReveal(".haven-home");
@@ -113,7 +107,7 @@ const Properties = () => {
         <meta property="og:description" content={t("meta_properties_description")} />
       </Helmet>
       {/* LISTINGS HEADER + FILTERS */}
-      <section className="section listings-main haven-reveal">
+      <section className="section listings-main">
         <header className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
@@ -123,8 +117,8 @@ const Properties = () => {
               {t("filter_all")} <em>{t("nav_properties")}</em>
             </h1>
           </div>
-          <p className="results-count">
-            {filtered.length} {t("properties_count")}
+          <p className="results-count revealed">
+            {isLoading ? t("loading_label") : `${filtered.length} ${t("properties_count")}`}
           </p>
         </header>
 
@@ -222,42 +216,19 @@ const Properties = () => {
         {isLoading ? (
           <div className="prop-grid">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="list-card">
-                <div className="list-card-img">
-                  <div className="prop-thumb swatch-1" />
-                </div>
-                <div className="list-card-name">{t("loading_label")}</div>
-                <div className="list-card-location">&nbsp;</div>
-              </div>
+              <PropertyCardSkeleton key={i} variant="listing" swatchClassName="swatch-1" />
             ))}
           </div>
         ) : filtered.length > 0 ? (
           <div className="prop-grid">
             {filtered.map((p, i) => (
-              <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
-                <div className="list-card-img">
-                  {p.photos[0] ? (
-                    <img src={p.photos[0]} alt={p.title} loading="lazy" decoding="async" />
-                  ) : (
-                    <div className={`prop-thumb ${LISTING_SWATCHES[i % LISTING_SWATCHES.length]}`} />
-                  )}
-                </div>
-                <div className="list-card-name">{p.title}</div>
-                <div className="list-card-location">📍 {p.location}</div>
-                <div className="prop-details">
-                  <span className="prop-detail">
-                    🛏 {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("listing_card_beds")}
-                  </span>
-                  <span className="prop-detail">
-                    🛁 {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}{" "}
-                    {t("listing_card_baths")}
-                  </span>
-                  <span className="prop-detail">📐 {formatSquareMetersForCard(p.squareMeters)}</span>
-                  <span className="list-card-price">
-                    {formatPrice(p.priceDiscounted || p.priceOriginal)}
-                  </span>
-                </div>
-              </article>
+              <PropertyCard
+                key={p.id}
+                property={p}
+                index={i}
+                variant="listing"
+                swatchClassName={LISTING_SWATCHES[i % LISTING_SWATCHES.length]}
+              />
             ))}
           </div>
         ) : (

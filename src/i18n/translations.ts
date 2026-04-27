@@ -70,6 +70,7 @@ export const translations = {
   index_hero_under_200k: { sq: "Nën €200,000", en: "Under €200,000" },
   index_hero_under_500k: { sq: "Nën €500,000", en: "Under €500,000" },
   index_featured_label: { sq: "E Veçantë", en: "Featured" },
+  index_no_featured: { sq: "Nuk ka prona të publikuara për momentin.", en: "No published properties yet." },
   index_view_all_listings: { sq: "Shiko të gjitha pronat", en: "View all listings" },
   index_stats_active_listings: { sq: "Prona Aktive", en: "Active Listings" },
   index_stats_client_satisfaction: { sq: "Kënaqësi e Klientit", en: "Client Satisfaction" },
