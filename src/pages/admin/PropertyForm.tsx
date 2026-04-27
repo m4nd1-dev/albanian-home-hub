@@ -176,37 +176,13 @@ const PropertyForm = () => {
       created_by: user?.id,
     };
 
-    const tryFallback = async () => {
-      if (!user) {
-        toast.error("Unauthorized");
-        return;
-      }
-      if (isEdit) {
-        const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
-        if (error) {
-          toast.error(error.message);
-        } else {
-          toast.success(t("form_updated"));
-          navigate("/admin/properties");
-        }
-      } else {
-        const { error } = await supabase.from("properties").insert(payload as Record<string, unknown>);
-        if (error) {
-          toast.error(error.message);
-        } else {
-          toast.success(t("form_added"));
-          navigate("/admin/properties");
-        }
-      }
-    };
-
     try {
       if (isEdit) {
         const { data: res, error } = await supabase.functions.invoke("admin-properties", {
           body: { action: "update", id, ...payload },
         });
         if (res?.error || error) {
-          await tryFallback();
+          toast.error((res?.error as string | undefined) ?? error?.message ?? t("form_save_error"));
         } else {
           toast.success(t("form_updated"));
           navigate("/admin/properties");
@@ -216,14 +192,14 @@ const PropertyForm = () => {
           body: { action: "create", ...payload },
         });
         if (res?.error || error) {
-          await tryFallback();
+          toast.error((res?.error as string | undefined) ?? error?.message ?? t("form_save_error"));
         } else {
           toast.success(t("form_added"));
           navigate("/admin/properties");
         }
       }
-    } catch {
-      await tryFallback();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("form_save_error"));
     } finally {
       setSaving(false);
     }

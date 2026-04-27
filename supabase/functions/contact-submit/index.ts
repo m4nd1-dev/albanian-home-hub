@@ -14,7 +14,7 @@ const corsHeaders: Record<string, string> = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^[+\d\s().-]{3,32}$/;
+const phonePattern = /^(?=(?:.*\d){3,})[+\d\s().-]{3,32}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const trimToMax = (value: unknown, max: number) =>
