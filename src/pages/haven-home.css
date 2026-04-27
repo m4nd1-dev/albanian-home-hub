@@ -910,7 +910,7 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
 .haven-home .empty-state-inline {
   grid-column: 1 / -1;
   max-width: none;
-  margin: 0;
+  margin: -8px 0 0;
 }
 
 .empty-state-reset {

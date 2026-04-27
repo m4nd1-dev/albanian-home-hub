@@ -252,7 +252,7 @@ const Index = () => {
             ))}
           </div>
         ) : (
-          <div className="empty-state">
+          <div className="empty-state empty-state-inline">
             <p className="empty-state-title">{listingsUnavailable ? t("properties_unavailable") : t("no_results")}</p>
             <p className="empty-state-sub">{listingsUnavailable ? t("properties_unavailable_hint") : t("no_results_hint")}</p>
             <button className="empty-state-reset" type="button" onClick={() => navigate("/properties")}>
