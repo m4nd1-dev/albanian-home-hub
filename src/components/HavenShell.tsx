@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "../pages/haven-home.css";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 type ActiveNav = "home" | "listings" | "contact";
 
@@ -14,6 +15,18 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { t, locale, setLocale } = useLanguage();
+  const { data: siteSettings } = useSiteSettings();
+  const socialLinks = [
+    { label: "Instagram", href: siteSettings?.instagram_url },
+    { label: "Facebook", href: siteSettings?.facebook_url },
+    { label: "LinkedIn", href: siteSettings?.linkedin_url },
+    {
+      label: "WhatsApp",
+      href: siteSettings?.whatsapp_number
+        ? `https://wa.me/${siteSettings.whatsapp_number.replace(/[^\d]/g, "")}`
+        : "",
+    },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -199,9 +212,17 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
           <div className="footer-col">
             <h4>{t("footer_connect")}</h4>
             <ul>
-              <li><span>{t("footer_instagram")}</span></li>
-              <li><span>{t("footer_linkedin")}</span></li>
-              <li><span>{t("footer_newsletter")}</span></li>
+              {socialLinks.length > 0 ? (
+                socialLinks.map((link) => (
+                  <li key={link.label}>
+                    <a href={link.href} target="_blank" rel="noreferrer">
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              ) : (
+                <li><span>{t("footer_no_social_links")}</span></li>
+              )}
             </ul>
           </div>
         </div>

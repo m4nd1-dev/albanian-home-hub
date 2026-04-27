@@ -51,7 +51,7 @@ export const toDisplay = (p: Property): PropertyDisplay => ({
   viewsCount: p.views_count,
   createdAt: p.created_at,
   categoryId: p.category_id,
-  googleMapsUrl: (p as any).google_maps_url,
+  googleMapsUrl: p.google_maps_url,
   virtualTourUrl: p.virtual_tour_url,
 });
 
@@ -99,3 +99,14 @@ export const getDiscountPercent = (original: number, discounted?: number | null)
   if (!discounted || discounted >= original) return 0;
   return Math.round(((original - discounted) / original) * 100);
 };
+
+export const PROPERTY_TYPE_LABEL_KEYS: Record<string, "type_apartment" | "type_house" | "type_villa" | "type_land"> = {
+  apartment: "type_apartment",
+  home: "type_house",
+  house: "type_house",
+  villa: "type_villa",
+  land: "type_land",
+};
+
+export const getPropertyTypeLabelKey = (type: string) =>
+  PROPERTY_TYPE_LABEL_KEYS[type] ?? "type_house";

@@ -8,7 +8,7 @@ import { AMENITY_KEYS } from "@/i18n/translations";
 import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
+import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers, ArrowLeftRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 
@@ -31,6 +31,16 @@ const parseNumberInput = (value: string): number | null => {
   if (value.trim() === "") return null;
   const parsed = Number(value);
   return Number.isNaN(parsed) ? null : parsed;
+};
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+const getStoragePathFromPublicUrl = (url: string) => {
+  const marker = "/storage/v1/object/public/property-images/";
+  const markerIndex = url.indexOf(marker);
+  if (markerIndex === -1) return null;
+  return decodeURIComponent(url.slice(markerIndex + marker.length).split("?")[0]);
 };
 
 const PropertyForm = () => {
@@ -69,9 +79,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: data.google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: data.category_id || null,
       });
       setLoading(false);
     });
@@ -91,7 +101,15 @@ const PropertyForm = () => {
     if (!files) return;
     setUploading(true);
     for (const file of Array.from(files)) {
-      const ext = file.name.split(".").pop();
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        toast.error(t("form_upload_type_error"));
+        continue;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast.error(t("form_upload_size_error"));
+        continue;
+      }
+      const ext = file.name.split(".").pop() || "jpg";
       const path = `${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("property-images").upload(path, file);
       if (error) { toast.error(t("form_upload_error") + ": " + error.message); continue; }
@@ -101,8 +119,24 @@ const PropertyForm = () => {
     setUploading(false);
   };
 
-  const removePhoto = (idx: number) => {
+  const removePhoto = async (idx: number) => {
+    const photo = form.photos[idx];
+    const storagePath = getStoragePathFromPublicUrl(photo);
+    if (storagePath) {
+      const { error } = await supabase.storage.from("property-images").remove([storagePath]);
+      if (error) toast.error(error.message);
+    }
     setForm((prev) => ({ ...prev, photos: prev.photos.filter((_, i) => i !== idx) }));
+  };
+
+  const movePhoto = (idx: number, direction: -1 | 1) => {
+    const nextIndex = idx + direction;
+    if (nextIndex < 0 || nextIndex >= form.photos.length) return;
+    setForm((prev) => {
+      const photos = [...prev.photos];
+      [photos[idx], photos[nextIndex]] = [photos[nextIndex], photos[idx]];
+      return { ...prev, photos };
+    });
   };
 
   const addPhotoUrl = () => {
@@ -439,6 +473,14 @@ const PropertyForm = () => {
               <div key={i} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-border group">
                 <img src={photo} alt="" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
+                <button type="button" onClick={() => movePhoto(i, -1)} disabled={i === 0} aria-label={t("form_photo_move_left")}
+                  className="absolute top-1.5 left-1.5 w-6 h-6 bg-black/70 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all disabled:opacity-30">
+                  <ArrowLeftRight className="w-3.5 h-3.5 rotate-180" />
+                </button>
+                <button type="button" onClick={() => movePhoto(i, 1)} disabled={i === form.photos.length - 1} aria-label={t("form_photo_move_right")}
+                  className="absolute top-1.5 left-8 w-6 h-6 bg-black/70 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all disabled:opacity-30">
+                  <ArrowLeftRight className="w-3.5 h-3.5 rotate-180" />
+                </button>
                 <button type="button" onClick={() => removePhoto(i)}
                   className="absolute top-1.5 right-1.5 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100">
                   <X className="w-3.5 h-3.5" />

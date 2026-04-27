@@ -16,12 +16,16 @@ const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminProperties = lazy(() => import("./pages/admin/AdminProperties"));
 const PropertyForm = lazy(() => import("./pages/admin/PropertyForm"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
+const AdminInquiries = lazy(() => import("./pages/admin/AdminInquiries"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
 
 const queryClient = new QueryClient();
@@ -39,6 +43,8 @@ const router = createBrowserRouter(
       ],
     },
     { path: "/admin/login", element: <AdminLogin /> },
+    { path: "/forgot-password", element: <ForgotPassword /> },
+    { path: "/reset-password", element: <ResetPassword /> },
     {
       element: <ProtectedRoute />,
       children: [
@@ -49,6 +55,8 @@ const router = createBrowserRouter(
             { path: "/admin/properties", element: <AdminProperties /> },
             { path: "/admin/properties/:id", element: <PropertyForm /> },
             { path: "/admin/categories", element: <AdminCategories /> },
+            { path: "/admin/inquiries", element: <AdminInquiries /> },
+            { path: "/admin/users", element: <AdminUsers /> },
             { path: "/admin/settings", element: <AdminSettings /> },
           ],
         },
