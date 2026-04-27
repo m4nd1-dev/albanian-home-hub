@@ -251,7 +251,7 @@ The central table storing all property listings.
 | `id` | uuid | `gen_random_uuid()` | No | Primary key |
 | `title` | text | — | No | Property title |
 | `description` | text | `''` | No | Full description |
-| `type` | text | `'apartment'` | No | Property type (`apartment`, `home`) |
+| `type` | text | `'apartment'` | No | Property type (`apartment`, `house`, `villa`, `land`) |
 | `location` | text | `''` | No | City/area name |
 | `address` | text | `''` | No | Street address |
 | `square_meters` | integer | `0` | No | Area in m² |
@@ -271,6 +271,21 @@ The central table storing all property listings.
 | `created_by` | uuid | — | Yes | User who created it |
 | `created_at` | timestamptz | `now()` | No | Creation timestamp |
 | `updated_at` | timestamptz | `now()` | No | Last update timestamp |
+| `deleted_at` | timestamptz | — | Yes | Soft-delete marker |
+| `category_id` | uuid | — | Yes | Optional category reference |
+
+#### `categories`
+
+Hierarchical property categories grouped by property type.
+
+| Column | Type | Default | Nullable | Description |
+|--------|------|---------|----------|-------------|
+| `id` | uuid | `gen_random_uuid()` | No | Primary key |
+| `name` | text | — | No | Category label |
+| `parent_id` | uuid | — | Yes | Optional parent category |
+| `type` | text | `'apartment'` | No | One of `apartment`, `house`, `villa`, `land` |
+| `sort_order` | integer | `0` | No | Display order within a type |
+| `created_at` | timestamptz | `now()` | No | Creation timestamp |
 
 #### `profiles`
 
@@ -306,6 +321,21 @@ Key-value store for site configuration (JSON values).
 | `updated_at` | timestamptz | `now()` | No | Last update |
 | `updated_by` | uuid | — | Yes | User who last updated |
 
+#### `contact_submissions`
+
+Stores contact page submissions and property inquiries.
+
+| Column | Type | Default | Nullable | Description |
+|--------|------|---------|----------|-------------|
+| `id` | uuid | `gen_random_uuid()` | No | Primary key |
+| `name` | text | — | No | Sender name |
+| `email` | text | — | No | Sender email |
+| `phone` | text | — | Yes | Sender phone |
+| `message` | text | — | No | Submitted message |
+| `source` | text | `'contact'` | No | `contact` or `property_inquiry` |
+| `property_id` | uuid | — | Yes | Optional property reference |
+| `created_at` | timestamptz | `now()` | No | Submission timestamp |
+
 ### Enums
 
 ```sql
@@ -330,11 +360,20 @@ All tables have RLS enabled. All policies are **PERMISSIVE**.
 
 | Policy | Command | Rule |
 |--------|---------|------|
-| Anyone can view active properties | SELECT | `status = 'active'` (public, no auth needed) |
+| Anyone can view active properties | SELECT | `status = 'active' AND deleted_at IS NULL` (public, no auth needed) |
 | Admins/editors can view all properties | SELECT | `is_admin_or_editor(auth.uid())` |
 | Admins/editors can insert properties | INSERT | `is_admin_or_editor(auth.uid())` |
 | Admins/editors can update properties | UPDATE | `is_admin_or_editor(auth.uid())` |
 | Admins can delete properties | DELETE | `has_role(auth.uid(), 'admin')` |
+
+#### `categories`
+
+| Policy | Command | Rule |
+|--------|---------|------|
+| Anyone can view categories | SELECT | `true` |
+| Admins can insert categories | INSERT | `has_role(auth.uid(), 'admin')` |
+| Admins can update categories | UPDATE | `has_role(auth.uid(), 'admin')` |
+| Admins can delete categories | DELETE | `has_role(auth.uid(), 'admin')` |
 
 #### `profiles`
 
@@ -359,6 +398,14 @@ All tables have RLS enabled. All policies are **PERMISSIVE**.
 |--------|---------|------|
 | Admins can manage site settings | ALL | `has_role(auth.uid(), 'admin')` |
 | Editors can view site settings | SELECT | `is_admin_or_editor(auth.uid())` |
+
+#### `contact_submissions`
+
+| Policy | Command | Rule |
+|--------|---------|------|
+| Anyone can submit contact forms | INSERT | `true` for anon and authenticated callers |
+| Admins/editors can view contact submissions | SELECT | `is_admin_or_editor(auth.uid())` |
+| Admins can delete contact submissions | DELETE | `has_role(auth.uid(), 'admin')` |
 
 ---
 
@@ -448,6 +495,26 @@ const { user, role, signIn, signOut } = useAuth();
 5. Insert role into `user_roles` table
 6. Return the new user's ID
 
+### Other deployed functions
+
+All edge functions are configured with `verify_jwt = false` in `supabase/config.toml` because each function handles CORS preflight and, where required, validates the bearer token itself.
+
+| Function | Auth | Purpose |
+|----------|------|---------|
+| `admin-update-user` | Admin JWT required | Updates a user's role and/or profile name. |
+| `admin-delete-user` | Admin JWT required | Removes a user role by `role_id` or `user_id`. |
+| `admin-properties` | Admin/editor JWT required | Creates and updates properties; admins can soft-delete properties. |
+| `contact-submit` | Public | Inserts into `contact_submissions` and, when `RESEND_API_KEY` and `site_settings.key = 'site' -> contact_email` are set, sends a notification email. |
+
+Required function environment variables:
+
+| Variable | Used by | Notes |
+|----------|---------|-------|
+| `SUPABASE_URL` | All functions | Supabase project URL. |
+| `SUPABASE_ANON_KEY` | `admin-create-user` | Used to validate JWT claims. |
+| `SUPABASE_SERVICE_ROLE_KEY` | All functions | Used for admin/service operations; keep server-side only. |
+| `RESEND_API_KEY` | `contact-submit` | Optional; when omitted, submissions are stored but no email is sent. |
+
 ---
 
 ## Public Features
@@ -478,13 +545,13 @@ const { user, role, signIn, signOut } = useAuth();
   2. Share link → renders as clickable link
   3. No URL → auto-generates embed from address/location
 - **View counter** — Increments on first visit via `increment_property_views` RPC
-- **Inquiry form** — Name, email, phone, message (currently toast-only)
+- **Inquiry form** — Name, email, phone, message; submits through `contact-submit`.
 
 ### Contact Page (`/contact`)
 
 - Contact information cards (address, phone, email)
 - Contact form with name, email, phone, message fields
-- **Note:** Form submissions currently show a success toast but are not persisted
+- Submissions are persisted in `contact_submissions` through the `contact-submit` edge function.
 
 ### 404 Page
 
