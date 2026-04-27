@@ -117,8 +117,8 @@ const Properties = () => {
               {t("filter_all")} <em>{t("nav_properties")}</em>
             </h1>
           </div>
-          <p className="results-count">
-            {filtered.length} {t("properties_count")}
+          <p className="results-count revealed">
+            {isLoading ? t("loading_label") : `${filtered.length} ${t("properties_count")}`}
           </p>
         </header>
 
