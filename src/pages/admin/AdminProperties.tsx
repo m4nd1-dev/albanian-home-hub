@@ -7,6 +7,7 @@ import { Plus, Pencil, Trash2, Search, Building2, ImageOff } from "lucide-react"
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Tables } from "@/integrations/supabase/types";
+import { formatPrice, getPropertyTypeLabelKey } from "@/data/properties";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
@@ -196,12 +197,12 @@ const AdminProperties = () => {
                       <div className="text-xs text-muted-foreground mt-0.5">{p.location}</div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground capitalize">
-                      {p.type === "apartment" ? t("type_apartment") : t("type_home")}
+                      {t(getPropertyTypeLabelKey(p.type))}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="text-foreground font-semibold">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</div>
+                      <div className="text-foreground font-semibold">{formatPrice(p.price_original)}</div>
                       {p.price_discounted && (
-                        <div className="text-xs text-success">{new Intl.NumberFormat("de-DE").format(p.price_discounted)} €</div>
+                        <div className="text-xs text-success">{formatPrice(p.price_discounted)}</div>
                       )}
                     </td>
                     <td className="px-4 py-3">{statusBadge(p.status)}</td>
@@ -273,9 +274,9 @@ const AdminProperties = () => {
                     </div>
                     <div className="flex items-center justify-between mt-2">
                       <div>
-                        <span className="text-foreground font-semibold text-sm">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</span>
+                        <span className="text-foreground font-semibold text-sm">{formatPrice(p.price_original)}</span>
                         <span className="text-xs text-muted-foreground ml-2 capitalize">
-                          {p.type === "apartment" ? t("type_apartment") : t("type_home")}
+                          {t(getPropertyTypeLabelKey(p.type))}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">

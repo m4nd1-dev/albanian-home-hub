@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Json, TablesUpdate } from "@/integrations/supabase/types";
 
 interface SiteSettings {
   site_name: string;
@@ -38,6 +39,10 @@ interface ProfileData {
   new_password: string;
   confirm_password: string;
 }
+
+type SiteSettingsUpdate = TablesUpdate<"site_settings">;
+
+const toJson = <T extends Record<string, string>>(value: T): Json => ({ ...value });
 
 const sectionAnim = {
   hidden: { opacity: 0, y: 16 },
@@ -156,9 +161,14 @@ const AdminSettings = () => {
 
   const saveSite = async () => {
     setSaving("site");
+    const update: SiteSettingsUpdate = {
+      value: toJson(site),
+      updated_at: new Date().toISOString(),
+      updated_by: user?.id,
+    };
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: site as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update(update)
       .eq("key", "site");
     setSaving(null);
     if (error) toast.error(error.message);
@@ -167,9 +177,14 @@ const AdminSettings = () => {
 
   const savePropDefaults = async () => {
     setSaving("prop");
+    const update: SiteSettingsUpdate = {
+      value: toJson(propDefaults),
+      updated_at: new Date().toISOString(),
+      updated_by: user?.id,
+    };
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: propDefaults as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update(update)
       .eq("key", "property_defaults");
     setSaving(null);
     if (error) toast.error(error.message);

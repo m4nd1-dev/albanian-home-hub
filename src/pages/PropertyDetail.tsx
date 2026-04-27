@@ -3,7 +3,14 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { formatPrice, getDiscountPercent, formatSquareMeters } from "@/data/properties";
+import {
+  formatPrice,
+  formatPricePerSquareMeter,
+  formatSquareMeters,
+  getDiscountPercent,
+  getDisplayPrice,
+  getPropertyTypeLabelKey,
+} from "@/data/properties";
 import { useProperty } from "@/hooks/use-properties";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -12,13 +19,6 @@ import { AMENITY_KEYS } from "@/i18n/translations";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { trackEvent } from "@/lib/analytics";
-
-const typeLabelKey: Record<string, string> = {
-  apartment: "type_apartment",
-  home: "type_home",
-  house: "type_house",
-  villa: "type_villa",
-};
 
 const toGoogleEmbedUrl = (rawUrl?: string | null, fallbackQuery?: string) => {
   const fallback = fallbackQuery?.trim();
@@ -250,7 +250,7 @@ const PropertyDetail = () => {
   }
 
   const discount = getDiscountPercent(property.priceOriginal, property.priceDiscounted);
-  const typeKey = typeLabelKey[property.type] || "type_home";
+  const typeKey = getPropertyTypeLabelKey(property.type);
   const heroPhoto = property.photos[selectedPhoto] || property.photos[0] || "/placeholder.svg";
   const mapQuery = property.address || property.location;
   const embeddedMapUrl = toGoogleEmbedUrl(property.googleMapsUrl, mapQuery);
@@ -437,7 +437,7 @@ const PropertyDetail = () => {
               )}
               {property.squareMeters > 0 && (
                 <p className="detail-price-per-sqm">
-                  {Math.round((property.priceDiscounted || property.priceOriginal) / property.squareMeters)} €/m²
+                  {formatPricePerSquareMeter(getDisplayPrice(property), property.squareMeters)}
                 </p>
               )}
             </div>

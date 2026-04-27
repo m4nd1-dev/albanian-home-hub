@@ -5,7 +5,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
-import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
+import { PROPERTY_FIELD_LIMITS, type Property } from "@/data/properties";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
@@ -33,6 +33,48 @@ const parseNumberInput = (value: string): number | null => {
   return Number.isNaN(parsed) ? null : parsed;
 };
 
+type PropertyFormState = {
+  title: string;
+  description: string;
+  type: string;
+  location: string;
+  address: string;
+  square_meters: number | null;
+  rooms: number | null;
+  bathrooms: number | null;
+  floor: number | null;
+  total_floors: number | null;
+  price_original: number | null;
+  price_discounted: number | null;
+  amenities: string[];
+  photos: string[];
+  google_maps_url: string;
+  is_featured: boolean;
+  status: string;
+  category_id: string | null;
+};
+
+const propertyToFormState = (data: Property): PropertyFormState => ({
+  title: data.title,
+  description: data.description,
+  type: data.type === "home" ? "house" : data.type,
+  location: data.location,
+  address: data.address,
+  square_meters: data.square_meters,
+  rooms: data.rooms,
+  bathrooms: data.bathrooms,
+  floor: data.floor,
+  total_floors: data.total_floors,
+  price_original: data.price_original,
+  price_discounted: data.price_discounted,
+  amenities: data.amenities || [],
+  photos: data.photos || [],
+  google_maps_url: data.google_maps_url || "",
+  is_featured: data.is_featured,
+  status: data.status,
+  category_id: data.category_id,
+});
+
 const PropertyForm = () => {
   const { id } = useParams();
   const isEdit = id && id !== "new";
@@ -44,14 +86,14 @@ const PropertyForm = () => {
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
 
-  const [form, setForm] = useState({
-    title: "", description: "", type: "apartment" as string,
-    location: "", address: "", square_meters: null as number | null, rooms: null as number | null, bathrooms: null as number | null,
-    floor: null as number | null, total_floors: null as number | null,
-    price_original: null as number | null, price_discounted: null as number | null,
-    amenities: [] as string[], photos: [] as string[],
+  const [form, setForm] = useState<PropertyFormState>({
+    title: "", description: "", type: "apartment",
+    location: "", address: "", square_meters: null, rooms: null, bathrooms: null,
+    floor: null, total_floors: null,
+    price_original: null, price_discounted: null,
+    amenities: [], photos: [],
     google_maps_url: "", is_featured: false, status: "active",
-    category_id: null as string | null,
+    category_id: null,
   });
 
   const { data: categoryOptions = [] } = useCategories();
@@ -62,17 +104,7 @@ const PropertyForm = () => {
     if (!isEdit) return;
     supabase.from("properties").select("*").eq("id", id).is("deleted_at", null).single().then(({ data, error }) => {
       if (error || !data) { navigate("/admin/properties"); return; }
-      setForm({
-        title: data.title, description: data.description, type: data.type === "home" ? "house" : data.type,
-        location: data.location, address: data.address,
-        square_meters: data.square_meters, rooms: data.rooms, bathrooms: data.bathrooms,
-        floor: data.floor, total_floors: data.total_floors,
-        price_original: data.price_original, price_discounted: data.price_discounted,
-        amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
-        is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
-      });
+      setForm(propertyToFormState(data));
       setLoading(false);
     });
   }, [id, isEdit, navigate]);

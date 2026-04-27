@@ -8,6 +8,7 @@ import {
   propertyTypes,
   type PropertyType,
 } from "@/hooks/use-categories";
+import { getPropertyTypeLabelKey } from "@/data/properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Check, X, FolderTree } from "lucide-react";
@@ -88,12 +89,7 @@ const AdminCategories = () => {
   const btnClass =
     "inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors";
 
-  const typeLabel = (type: PropertyType) => {
-    if (type === "house") return t("type_house");
-    if (type === "villa") return t("type_villa");
-    if (type === "land") return t("type_land");
-    return t("type_apartment");
-  };
+  const typeLabel = (type: PropertyType) => t(getPropertyTypeLabelKey(type));
 
   const renderCategory = (cat: CategoryRow) => {
     const isEditing = editingId === cat.id;

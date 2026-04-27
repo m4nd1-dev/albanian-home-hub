@@ -1,9 +1,8 @@
 import { Tables } from "@/integrations/supabase/types";
+import type { TranslationKey } from "@/i18n/translations";
 
-// DB property type (snake_case from Supabase)
 export type Property = Tables<"properties">;
 
-// Legacy camelCase interface for components that haven't migrated
 export interface PropertyDisplay {
   id: string;
   title: string;
@@ -29,7 +28,6 @@ export interface PropertyDisplay {
   virtualTourUrl?: string | null;
 }
 
-// Convert DB row to display format
 export const toDisplay = (p: Property): PropertyDisplay => ({
   id: p.id,
   title: p.title,
@@ -51,12 +49,26 @@ export const toDisplay = (p: Property): PropertyDisplay => ({
   viewsCount: p.views_count,
   createdAt: p.created_at,
   categoryId: p.category_id,
-  googleMapsUrl: (p as any).google_maps_url,
+  googleMapsUrl: p.google_maps_url,
   virtualTourUrl: p.virtual_tour_url,
 });
 
-export const formatPrice = (price: number) =>
+export const PROPERTY_TYPE_LABEL_KEYS = {
+  apartment: "type_apartment",
+  home: "type_home",
+  house: "type_house",
+  villa: "type_villa",
+  land: "type_land",
+} satisfies Record<string, TranslationKey>;
+
+export const getPropertyTypeLabelKey = (type: string): TranslationKey =>
+  PROPERTY_TYPE_LABEL_KEYS[type as keyof typeof PROPERTY_TYPE_LABEL_KEYS] ?? "type_home";
+
+export const formatPrice = (price: number): string =>
   new Intl.NumberFormat("de-DE").format(price) + " €";
+
+export const getDisplayPrice = (property: Pick<PropertyDisplay, "priceOriginal" | "priceDiscounted">): number =>
+  property.priceDiscounted || property.priceOriginal;
 
 /** Sane limits for admin validation (also caps card display for legacy bad data). */
 export const PROPERTY_FIELD_LIMITS = {
@@ -93,6 +105,11 @@ export const formatSquareMetersForCard = (sqm: number): string => {
     );
   }
   return new Intl.NumberFormat("de-DE").format(rounded) + " m²";
+};
+
+export const formatPricePerSquareMeter = (price: number, sqm: number): string => {
+  if (!Number.isFinite(price) || !Number.isFinite(sqm) || sqm <= 0) return "—";
+  return `${new Intl.NumberFormat("de-DE").format(Math.round(price / sqm))} €/m²`;
 };
 
 export const getDiscountPercent = (original: number, discounted?: number | null) => {
