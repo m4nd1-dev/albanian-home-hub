@@ -613,6 +613,7 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   color: var(--warm-gray);
   margin-top: 10px;
   letter-spacing: 0.08em;
+  min-height: 1.2em;
 }
 
 .haven-shell .results-count strong,

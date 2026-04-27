@@ -49,9 +49,10 @@ const Index = () => {
     };
   }, [locale]);
 
-  const { data: featured = [] } = useFeaturedProperties();
-  const { data: allActive = [] } = useActiveProperties();
+  const { data: featured = [], isLoading: featuredLoading } = useFeaturedProperties();
+  const { data: allActive = [], isLoading: activeLoading } = useActiveProperties();
   const listings = featured.length > 0 ? featured.slice(0, 6) : allActive.slice(0, 3);
+  const listingsLoading = featuredLoading || activeLoading;
   const [heroOverrideId, setHeroOverrideId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -239,20 +240,29 @@ const Index = () => {
           </button>
         </div>
 
-        <div className="prop-grid">
-          {listings.length === 0
-            ? [0, 1, 2].map((i) => (
-                <PropertyCardSkeleton key={i} swatchClassName={SWATCHES[i]} />
-              ))
-            : listings.map((p, i) => (
+        {listingsLoading ? (
+          <div className="prop-grid">
+            {[0, 1, 2].map((i) => (
+              <PropertyCardSkeleton key={i} swatchClassName={SWATCHES[i]} />
+            ))}
+          </div>
+        ) : listings.length > 0 ? (
+          <div className="prop-grid">
+            {listings.map((p, i) => (
                 <PropertyCard
                   key={p.id}
                   property={p}
                   index={i}
                   swatchClassName={SWATCHES[i % SWATCHES.length]}
                 />
-              ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <p className="empty-state-title">{t("no_results")}</p>
+            <p className="empty-state-sub">{t("no_results_hint")}</p>
+          </div>
+        )}
       </section>
 
       {/* HOW IT WORKS */}

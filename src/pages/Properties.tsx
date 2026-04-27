@@ -107,7 +107,7 @@ const Properties = () => {
         <meta property="og:description" content={t("meta_properties_description")} />
       </Helmet>
       {/* LISTINGS HEADER + FILTERS */}
-      <section className="section listings-main haven-reveal">
+      <section className="section listings-main">
         <header className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
