@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { useCategories } from "@/hooks/use-categories";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -41,6 +42,8 @@ const parseNumberInput = (value: string): number | null => {
   return Number.isNaN(parsed) ? null : parsed;
 };
 
+type PropertyRow = Tables<"properties">;
+
 const PropertyForm = () => {
   const { id } = useParams();
   const isEdit = id && id !== "new";
@@ -77,9 +80,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: (data as PropertyRow).google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: (data as PropertyRow).category_id || null,
       });
       setLoading(false);
     });
@@ -174,6 +177,10 @@ const PropertyForm = () => {
     };
 
     const tryFallback = async () => {
+      if (!user) {
+        toast.error("Unauthorized");
+        return;
+      }
       if (isEdit) {
         const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
         if (error) {

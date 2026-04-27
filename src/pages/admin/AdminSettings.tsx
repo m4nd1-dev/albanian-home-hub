@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Json } from "@/integrations/supabase/types";
 import {
   validateProfileInput,
   validatePropertyDefaults,
@@ -172,7 +173,7 @@ const AdminSettings = () => {
         value: {
           ...validation.data,
           hero_property_id: site.hero_property_id,
-        } as any,
+        } satisfies Json,
         updated_at: new Date().toISOString(),
         updated_by: user?.id,
       })
@@ -192,7 +193,7 @@ const AdminSettings = () => {
     const { error } = await supabase
       .from("site_settings")
       .update({
-        value: { ...validation.data, hero_property_id: site.hero_property_id } as any,
+        value: validation.data satisfies Json,
         updated_at: new Date().toISOString(),
         updated_by: user?.id,
       })
