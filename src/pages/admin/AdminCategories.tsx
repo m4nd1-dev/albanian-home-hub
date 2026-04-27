@@ -11,6 +11,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Check, X, FolderTree } from "lucide-react";
+import { validateCategoryInput } from "@/lib/security-validation";
 
 const AdminCategories = () => {
   const { t } = useLanguage();
@@ -26,12 +27,15 @@ const AdminCategories = () => {
   const refetchCategories = () => queryClient.invalidateQueries({ queryKey: categoriesQueryKey });
 
   const handleAdd = async () => {
-    const name = newName.trim();
-    if (!name) return;
+    const { data, errors } = validateCategoryInput(newName, newType);
+    if (errors.length) {
+      toast.error(errors[0]);
+      return;
+    }
     setAdding(true);
     const { error } = await supabase.from("categories").insert({
-      name,
-      type: newType,
+      name: data.name,
+      type: data.type,
       parent_id: null,
     });
     if (error) {
@@ -58,10 +62,15 @@ const AdminCategories = () => {
   };
 
   const saveEdit = async () => {
-    if (!editingId || !editName.trim()) return;
+    if (!editingId) return;
+    const { data, errors } = validateCategoryInput(editName, editType);
+    if (errors.length) {
+      toast.error(errors[0]);
+      return;
+    }
     const { error } = await supabase
       .from("categories")
-      .update({ name: editName.trim(), type: editType, parent_id: null })
+      .update({ name: data.name, type: data.type, parent_id: null })
       .eq("id", editingId);
     if (error) {
       toast.error(error.message);
