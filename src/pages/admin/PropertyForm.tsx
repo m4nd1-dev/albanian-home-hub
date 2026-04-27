@@ -79,9 +79,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: data.google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: data.category_id || null,
       });
       setLoading(false);
     });

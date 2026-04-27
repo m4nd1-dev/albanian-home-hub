@@ -149,7 +149,7 @@ const AdminSettings = () => {
     setSaving("site");
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: site as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({ value: site, updated_at: new Date().toISOString(), updated_by: user?.id })
       .eq("key", "site");
     setSaving(null);
     if (error) toast.error(error.message);
@@ -160,7 +160,7 @@ const AdminSettings = () => {
     setSaving("prop");
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: propDefaults as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({ value: propDefaults, updated_at: new Date().toISOString(), updated_by: user?.id })
       .eq("key", "property_defaults");
     setSaving(null);
     if (error) toast.error(error.message);
