@@ -13,7 +13,7 @@ const MAX_SHORT_TEXT_LENGTH = 160;
 const MAX_LONG_TEXT_LENGTH = 5_000;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^[+\d\s().-]{3,32}$/;
+const phonePattern = /^(?=(?:.*\d){3,})[+\d\s().-]{3,32}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const trimToMax = (value: string, max: number) => value.trim().slice(0, max);

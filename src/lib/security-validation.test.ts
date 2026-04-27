@@ -40,6 +40,15 @@ describe("security validation", () => {
     expect(result.errors[1]).toMatch(/Phone/);
   });
 
+  it("requires phone numbers to contain at least three digits", () => {
+    expect(validateContactInput({
+      name: "Visitor",
+      email: "visitor@example.com",
+      phone: "abcxyz123-",
+      message: "Hello",
+    }).errors).toContain("Phone can only include digits, spaces, +, -, parentheses, and dots.");
+  });
+
   it("validates property numeric ranges and URL protocols", () => {
     const result = validatePropertyInput({
       ...validProperty,
