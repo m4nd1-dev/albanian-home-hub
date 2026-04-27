@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { formatPrice, getDiscountPercent, formatSquareMeters } from "@/data/properties";
+import { formatPrice, formatPricePerSquareMeter, getDiscountPercent, formatSquareMeters } from "@/data/properties";
 import { useProperty } from "@/hooks/use-properties";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -437,7 +437,7 @@ const PropertyDetail = () => {
               )}
               {property.squareMeters > 0 && (
                 <p className="detail-price-per-sqm">
-                  {Math.round((property.priceDiscounted || property.priceOriginal) / property.squareMeters)} €/m²
+                  {formatPricePerSquareMeter(property.priceDiscounted || property.priceOriginal, property.squareMeters)}
                 </p>
               )}
             </div>

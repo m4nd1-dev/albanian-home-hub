@@ -43,7 +43,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
     <div className="haven-home">
       <nav className="haven-nav">
         <Link to="/" className="nav-logo">
-          HA<span>V</span>EN
+          AP<span>R</span>O
         </Link>
 
         {/* Mobile hamburger */}
@@ -157,7 +157,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
         <div className="footer-top">
           <div>
             <span className="footer-logo">
-              HA<span>V</span>EN
+              AP<span>R</span>O
             </span>
             <p className="footer-tagline">
               {t("footer_tagline_haven")}

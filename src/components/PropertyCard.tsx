@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { MapPin, BedDouble, Bath, Maximize, Tag } from "lucide-react";
+import { ArrowUpRight, Bath, BedDouble, Building2, MapPin, Ruler, Star, Tag } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   PropertyDisplay,
   formatPrice,
+  formatPricePerSquareMeter,
   getDiscountPercent,
   formatCountForCard,
   formatSquareMetersForCard,
@@ -14,81 +15,110 @@ import { useLanguage } from "@/contexts/LanguageContext";
 interface PropertyCardProps {
   property: PropertyDisplay;
   index?: number;
+  priority?: boolean;
 }
 
-const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
+const typeLabelKey: Record<string, string> = {
+  apartment: "type_apartment",
+  home: "type_home",
+  house: "type_house",
+  villa: "type_villa",
+  land: "type_land",
+};
+
+const PropertyCard = ({ property, index = 0, priority = false }: PropertyCardProps) => {
   const discount = getDiscountPercent(property.priceOriginal, property.priceDiscounted);
   const { t } = useLanguage();
+  const effectivePrice = property.priceDiscounted || property.priceOriginal;
+  const typeLabel = t(typeLabelKey[property.type] || "type_home");
 
   return (
-    <motion.div
+    <motion.article
+      className="property-card"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.08 }}
     >
-      <Link to={`/property/${property.id}`} className="group block">
-        <div className="bg-card rounded-xl overflow-hidden border border-border shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300">
-          <div className="relative aspect-[4/3] overflow-hidden">
+      <Link to={`/property/${property.id}`} className="property-card-link" aria-label={`${t("property_view_details")}: ${property.title}`}>
+        <div className="property-card-media">
+          {property.photos[0] ? (
             <img
-              src={property.photos[0] || "/placeholder.svg"}
+              src={property.photos[0]}
               alt={property.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
             />
-            <div className="absolute top-3 left-3 flex gap-2">
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary text-primary-foreground capitalize">
-                {property.type === "apartment" ? t("type_apartment") : t("type_home")}
+          ) : (
+            <div className="property-card-placeholder" />
+          )}
+          <div className="property-card-badges">
+            <span className="property-card-badge property-card-badge-type">
+              <Building2 size={13} /> {typeLabel}
+            </span>
+            {property.isFeatured && (
+              <span className="property-card-badge property-card-badge-featured">
+                <Star size={13} /> {t("index_featured_label")}
               </span>
-              {discount > 0 && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-discount text-destructive-foreground flex items-center gap-1">
-                  <Tag className="w-3 h-3" /> -{discount}%
-                </span>
-              )}
-            </div>
-            {property.status === "sold" && (
-              <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
-                <span className="font-display text-2xl font-bold text-card uppercase tracking-widest">{t("sold_label")}</span>
-              </div>
+            )}
+            {discount > 0 && (
+              <span className="property-card-badge property-card-badge-discount">
+                <Tag size={13} /> -{discount}%
+              </span>
             )}
           </div>
+          {property.status === "sold" && <div className="property-card-sold">{t("sold_label")}</div>}
+        </div>
 
-          <div className="p-4">
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1.5">
-              <MapPin className="w-3.5 h-3.5" />
-              {property.location}
+        <div className="property-card-body">
+          <div className="property-card-location">
+            <MapPin size={15} /> {property.location}
+          </div>
+          <h3 className="property-card-title">{property.title}</h3>
+          <div className="property-card-price-row">
+            <div>
+              {property.priceDiscounted && <div className="property-card-old-price">{formatPrice(property.priceOriginal)}</div>}
+              <div className="property-card-price">{formatPrice(effectivePrice)}</div>
             </div>
-            <h3 className="font-display text-base font-semibold text-foreground line-clamp-1 mb-2 group-hover:text-accent transition-colors">
-              {property.title}
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mb-3 min-w-0">
-              <span className="flex items-center gap-1 shrink-0">
-                <BedDouble className="w-3.5 h-3.5" />{" "}
-                {formatCountForCard(property.rooms, PROPERTY_FIELD_LIMITS.rooms.max)}
-              </span>
-              <span className="flex items-center gap-1 shrink-0">
-                <Bath className="w-3.5 h-3.5" />{" "}
-                {formatCountForCard(property.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}
-              </span>
-              <span className="flex items-center gap-1 min-w-0">
-                <Maximize className="w-3.5 h-3.5 shrink-0" />{" "}
-                <span className="truncate">{formatSquareMetersForCard(property.squareMeters)}</span>
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              {property.priceDiscounted ? (
-                <>
-                  <span className="font-display text-lg font-bold text-accent">{formatPrice(property.priceDiscounted)}</span>
-                  <span className="text-sm text-muted-foreground line-through">{formatPrice(property.priceOriginal)}</span>
-                </>
-              ) : (
-                <span className="font-display text-lg font-bold text-foreground">{formatPrice(property.priceOriginal)}</span>
-              )}
-            </div>
+            <div className="property-card-per-sqm">{formatPricePerSquareMeter(effectivePrice, property.squareMeters)}</div>
+          </div>
+          <div className="property-card-metrics" aria-label={t("form_details")}>
+            <span className="property-card-chip">
+              <Ruler size={15} /> {formatSquareMetersForCard(property.squareMeters)}
+            </span>
+            <span className="property-card-chip">
+              <BedDouble size={15} /> {formatCountForCard(property.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("rooms_label")}
+            </span>
+            <span className="property-card-chip">
+              <Bath size={15} /> {formatCountForCard(property.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)} {t("bathrooms_label")}
+            </span>
+          </div>
+          <div className="property-card-action">
+            {t("property_view_details")} <ArrowUpRight size={15} />
           </div>
         </div>
       </Link>
-    </motion.div>
+    </motion.article>
   );
 };
+
+export const PropertyCardSkeleton = () => (
+  <article className="property-card property-card-skeleton" aria-hidden="true">
+    <div className="property-card-media" />
+    <div className="property-card-body">
+      <div className="property-card-skeleton-line short" />
+      <div className="property-card-skeleton-line title" />
+      <div className="property-card-price-row">
+        <div className="property-card-skeleton-line price" />
+        <div className="property-card-skeleton-line tiny" />
+      </div>
+      <div className="property-card-metrics">
+        <span />
+        <span />
+        <span />
+      </div>
+    </div>
+  </article>
+);
 
 export default PropertyCard;

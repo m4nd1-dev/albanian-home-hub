@@ -59,7 +59,7 @@ export const translations = {
   index_hero_eyebrow: { sq: "Prona Ekskluzive", en: "Exceptional Properties" },
   index_hero_line_1: { sq: "Gjej", en: "Find Your" },
   index_hero_line_2: { sq: "Strehën", en: "Perfect" },
-  index_hero_line_3: { sq: "Perfekte", en: "Haven" },
+  index_hero_line_3: { sq: "Perfekte", en: "Apro" },
   index_hero_subtitle: {
     sq: "Shtëpi të përzgjedhura në adresat më të kërkuara. Aty ku arkitektura takon aspiratën.",
     en: "Curated homes of distinction across the most sought-after addresses. Where architecture meets aspiration.",
@@ -119,6 +119,7 @@ export const translations = {
   properties_count: { sq: "prona të gjetura", en: "properties found" },
   no_results: { sq: "Nuk u gjet asnjë pronë.", en: "No properties found." },
   no_results_hint: { sq: "Provoni të ndryshoni filtrat.", en: "Try adjusting your filters." },
+  no_results_reset: { sq: "Pastro filtrat", en: "Clear filters" },
 
   // Filter bar
   filter_search: { sq: "Kërko...", en: "Search..." },
@@ -147,6 +148,8 @@ export const translations = {
   sold_label: { sq: "Shitur", en: "Sold" },
   listing_card_beds: { sq: "dhoma", en: "beds" },
   listing_card_baths: { sq: "banjo", en: "baths" },
+  property_view_details: { sq: "Shiko pronën", en: "View property" },
+  property_price_per_sqm: { sq: "Çmimi për m²", en: "Price per m²" },
 
   // Property Detail
   property_not_found: { sq: "Prona nuk u gjet", en: "Property not found" },
@@ -251,17 +254,17 @@ export const translations = {
   footer_buy_home: { sq: "Bli Shtëpi", en: "Buy a Home" },
   footer_rent_home: { sq: "Merr me Qira", en: "Rent a Home" },
   footer_new_developments: { sq: "Zhvillime të Reja", en: "New Developments" },
-  footer_about_haven: { sq: "Rreth Haven", en: "About Haven" },
+  footer_about_haven: { sq: "Rreth Apro", en: "About Apro" },
   footer_our_advisors: { sq: "Këshilltarët Tanë", en: "Our Advisors" },
   footer_careers: { sq: "Karriera", en: "Careers" },
   footer_instagram: { sq: "Instagram", en: "Instagram" },
   footer_linkedin: { sq: "LinkedIn", en: "LinkedIn" },
   footer_newsletter: { sq: "Buletini", en: "Newsletter" },
   footer_tagline_haven: {
-    sq: "Prona të jashtëzakonshme për njerëz të jashtëzakonshëm. Që nga 1998. Të besuar nga blerës kërkues në mbarë botën.",
-    en: "Exceptional properties for exceptional people. Est. 1998. Trusted by discerning buyers worldwide.",
+    sq: "Prona premium në Shqipëri, të përzgjedhura me kujdes dhe të prezantuara qartë për blerës seriozë.",
+    en: "Premium properties in Albania, carefully selected and clearly presented for serious buyers.",
   },
-  footer_rights_haven: { sq: "© 2026 Haven Real Estate. Të gjitha të drejtat e rezervuara.", en: "© 2026 Haven Real Estate. All rights reserved." },
+  footer_rights_haven: { sq: "© 2026 Apro Real Estate. Të gjitha të drejtat e rezervuara.", en: "© 2026 Apro Real Estate. All rights reserved." },
   footer_privacy: { sq: "Privatësia", en: "Privacy" },
   footer_terms: { sq: "Kushtet", en: "Terms" },
   footer_desc: {
@@ -295,6 +298,10 @@ export const translations = {
   admin_title_col: { sq: "Titulli", en: "Title" },
   admin_location_col: { sq: "Vendndodhja", en: "Location" },
   admin_price_col: { sq: "Çmimi", en: "Price" },
+  admin_area_col: { sq: "m²", en: "m²" },
+  admin_rooms_col: { sq: "Dhoma", en: "Rooms" },
+  admin_bathrooms_col: { sq: "Banjo", en: "Baths" },
+  admin_views_col: { sq: "Shikime", en: "Views" },
   admin_status_col: { sq: "Statusi", en: "Status" },
   admin_archived: { sq: "Arkivuar", en: "Archived" },
   admin_no_properties: { sq: "Nuk ka prona ende.", en: "No properties yet." },

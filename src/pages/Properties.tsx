@@ -1,24 +1,17 @@
 import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useActiveProperties } from "@/hooks/use-properties";
 import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
-import {
-  PropertyDisplay,
-  formatPrice,
-  formatCountForCard,
-  formatSquareMetersForCard,
-  PROPERTY_FIELD_LIMITS,
-} from "@/data/properties";
+import { PropertyDisplay, formatPrice } from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
+import PropertyCard, { PropertyCardSkeleton } from "@/components/PropertyCard";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-
-const LISTING_SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
 const PRICE_MIN = 0;
 const PRICE_MAX = 500000;
-const PRICE_STEP = 0;
+const PRICE_STEP = 5000;
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -33,7 +26,6 @@ const Properties = () => {
   );
   const [category, setCategory] = useState("all");
   const { t } = useLanguage();
-  const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
   useScrollReveal(".haven-home");
@@ -97,6 +89,37 @@ const Properties = () => {
   const handleMaxPriceChange = (value: number) => {
     setMaxPrice(Math.max(value, minPrice + PRICE_STEP));
   };
+
+  const resetFilters = () => {
+    setSearch("");
+    setType("all");
+    setCategory("all");
+    setSort("price-asc");
+    setMinPrice(PRICE_MIN);
+    setMaxPrice(PRICE_MAX);
+  };
+
+  const activeFilters = [
+    search && { key: "search", label: `${t("filter_search_label")}: ${search}`, clear: () => setSearch("") },
+    type !== "all" && {
+      key: "type",
+      label: `${t("filter_type")}: ${type === "apartment" ? t("type_apartment") : t(type === "villa" ? "type_villa" : type === "land" ? "type_land" : "type_house")}`,
+      clear: () => setType("all"),
+    },
+    category !== "all" && {
+      key: "category",
+      label: `${t("filter_category")}: ${categories.find((cat) => cat.id === category)?.name || category}`,
+      clear: () => setCategory("all"),
+    },
+    (minPrice !== PRICE_MIN || maxPrice !== PRICE_MAX) && {
+      key: "price",
+      label: `${t("filter_price_range")}: ${formatPrice(minPrice)} - ${maxPrice >= PRICE_MAX ? t("filter_max") : formatPrice(maxPrice)}`,
+      clear: () => {
+        setMinPrice(PRICE_MIN);
+        setMaxPrice(PRICE_MAX);
+      },
+    },
+  ].filter(Boolean) as Array<{ key: string; label: string; clear: () => void }>;
 
   useEffect(() => {
     if (category === "all") return;
@@ -200,70 +223,49 @@ const Properties = () => {
               <option value="price-asc">{t("filter_price_asc")}</option>
               <option value="price-desc">{t("filter_price_desc")}</option>
               <option value="newest">{t("filter_newest")}</option>
+              <option value="largest">{t("filter_largest")}</option>
+              <option value="most-viewed">{t("filter_most_viewed")}</option>
             </select>
           </div>
           <button
             type="button"
             className="filter-reset"
-            onClick={() => {
-              setSearch("");
-              setType("all");
-              setCategory("all");
-              setSort("price-asc");
-              setMinPrice(PRICE_MIN);
-              setMaxPrice(PRICE_MAX);
-            }}
+            onClick={resetFilters}
           >
-            ✕ {t("filter_reset")}
+            {t("filter_reset")}
           </button>
         </div>
+
+        {activeFilters.length > 0 && (
+          <div className="active-filter-chips" aria-label={t("filter_reset")}>
+            {activeFilters.map((filter) => (
+              <button key={filter.key} type="button" className="active-filter-chip" onClick={filter.clear}>
+                {filter.label} <span aria-hidden>×</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* LISTINGS GRID */}
         {isLoading ? (
           <div className="prop-grid">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="list-card">
-                <div className="list-card-img">
-                  <div className="prop-thumb swatch-1" />
-                </div>
-                <div className="list-card-name">{t("loading_label")}</div>
-                <div className="list-card-location">&nbsp;</div>
-              </div>
+              <PropertyCardSkeleton key={i} />
             ))}
           </div>
         ) : filtered.length > 0 ? (
           <div className="prop-grid">
             {filtered.map((p, i) => (
-              <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
-                <div className="list-card-img">
-                  {p.photos[0] ? (
-                    <img src={p.photos[0]} alt={p.title} loading="lazy" decoding="async" />
-                  ) : (
-                    <div className={`prop-thumb ${LISTING_SWATCHES[i % LISTING_SWATCHES.length]}`} />
-                  )}
-                </div>
-                <div className="list-card-name">{p.title}</div>
-                <div className="list-card-location">📍 {p.location}</div>
-                <div className="prop-details">
-                  <span className="prop-detail">
-                    🛏 {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("listing_card_beds")}
-                  </span>
-                  <span className="prop-detail">
-                    🛁 {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}{" "}
-                    {t("listing_card_baths")}
-                  </span>
-                  <span className="prop-detail">📐 {formatSquareMetersForCard(p.squareMeters)}</span>
-                  <span className="list-card-price">
-                    {formatPrice(p.priceDiscounted || p.priceOriginal)}
-                  </span>
-                </div>
-              </article>
+              <PropertyCard key={p.id} property={p} index={i} />
             ))}
           </div>
         ) : (
           <div className="empty-state">
             <p className="empty-state-title">{t("no_results")}</p>
             <p className="empty-state-sub">{t("no_results_hint")}</p>
+            <button type="button" className="empty-state-reset" onClick={resetFilters}>
+              {t("no_results_reset")}
+            </button>
           </div>
         )}
       </section>
