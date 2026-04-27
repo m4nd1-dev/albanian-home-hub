@@ -55,6 +55,8 @@ export const translations = {
 
   // Index
   index_eyebrow_selection: { sq: "Përzgjedhja jonë", en: "Our Selection" },
+  index_featured_title: { sq: "Prona", en: "Featured" },
+  index_featured_highlight: { sq: "Të Veçanta", en: "Properties" },
   index_eyebrow_process: { sq: "Procesi", en: "The Process" },
   index_hero_eyebrow: { sq: "Prona Ekskluzive", en: "Exceptional Properties" },
   index_hero_line_1: { sq: "Gjej", en: "Find Your" },
