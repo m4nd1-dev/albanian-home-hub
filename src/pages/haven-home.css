@@ -571,6 +571,12 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   padding: 100px 72px;
 }
 
+.haven-home .featured-section {
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+}
+
 /* Generic shell for inner pages (listings, contact) that reuse the public system */
 .haven-shell {
   padding: 80px 72px;

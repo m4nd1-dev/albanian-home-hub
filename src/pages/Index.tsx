@@ -222,7 +222,7 @@ const Index = () => {
       </div>
 
       {/* FEATURED LISTINGS */}
-      <section className="section haven-reveal">
+      <section className="section featured-listings-section haven-reveal">
         <div className="section-hdr">
           <div>
             <div className="eyebrow" style={{ marginBottom: 14 }}>
