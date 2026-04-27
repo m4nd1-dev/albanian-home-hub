@@ -124,6 +124,10 @@ export const translations = {
     sq: "Listimet nuk mund të ngarkohen për momentin.",
     en: "Listings could not load right now.",
   },
+  properties_unavailable_hint: {
+    sq: "Kontrolloni lidhjen ose provoni përsëri pas pak.",
+    en: "Check the connection or try again shortly.",
+  },
 
   // Filter bar
   filter_search: { sq: "Kërko...", en: "Search..." },
