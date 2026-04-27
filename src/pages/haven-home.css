@@ -896,6 +896,29 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   font-size: 13px;
 }
 
+.haven-home .empty-state-inline {
+  grid-column: 1 / -1;
+  border: 1px solid var(--sand);
+  border-radius: 24px;
+  background: rgba(253, 250, 245, 0.72);
+}
+
+.empty-state-reset {
+  margin-top: 20px;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--white);
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
 .haven-home .section-hdr {
   display: flex;
   justify-content: space-between;

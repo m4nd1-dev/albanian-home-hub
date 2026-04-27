@@ -120,6 +120,10 @@ export const translations = {
   no_results: { sq: "Nuk u gjet asnjë pronë.", en: "No properties found." },
   no_results_hint: { sq: "Provoni të ndryshoni filtrat.", en: "Try adjusting your filters." },
   no_results_reset: { sq: "Pastro filtrat", en: "Clear filters" },
+  properties_unavailable: {
+    sq: "Listimet nuk mund të ngarkohen për momentin.",
+    en: "Listings could not load right now.",
+  },
 
   // Filter bar
   filter_search: { sq: "Kërko...", en: "Search..." },

@@ -47,9 +47,11 @@ const Index = () => {
     };
   }, [locale]);
 
-  const { data: featured = [] } = useFeaturedProperties();
-  const { data: allActive = [] } = useActiveProperties();
+  const { data: featured = [], isLoading: featuredLoading, isError: featuredError } = useFeaturedProperties();
+  const { data: allActive = [], isLoading: activeLoading, isError: activeError } = useActiveProperties();
   const listings = featured.length > 0 ? featured.slice(0, 6) : allActive.slice(0, 3);
+  const listingsLoading = (featuredLoading || activeLoading) && listings.length === 0;
+  const listingsUnavailable = (featuredError || activeError) && listings.length === 0;
   const [heroOverrideId, setHeroOverrideId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -237,15 +239,27 @@ const Index = () => {
           </button>
         </div>
 
-        <div className="prop-grid">
-          {listings.length === 0
-            ? [0, 1, 2].map((i) => (
-                <PropertyCardSkeleton key={i} />
-              ))
-            : listings.map((p, i) => (
-                <PropertyCard key={p.id} property={p} index={i} priority={i === 0} />
-              ))}
-        </div>
+        {listingsLoading ? (
+          <div className="prop-grid">
+            {[0, 1, 2].map((i) => (
+              <PropertyCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : listings.length > 0 ? (
+          <div className="prop-grid">
+            {listings.map((p, i) => (
+              <PropertyCard key={p.id} property={p} index={i} priority={i === 0} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <p className="empty-state-title">{listingsUnavailable ? t("properties_unavailable") : t("no_results")}</p>
+            <p className="empty-state-sub">{listingsUnavailable ? t("properties_unavailable_hint") : t("no_results_hint")}</p>
+            <button className="empty-state-reset" type="button" onClick={() => navigate("/properties")}>
+              {t("index_view_all_listings")}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* HOW IT WORKS */}
