@@ -815,13 +815,13 @@ getDiscountPercent(185000, 165000)     // → 11
 
 ## Unfinished Features & Next Steps
 
-### 1. Contact Form Persistence
-**Status:** UI complete, not connected to backend.  
-**Current behavior:** Submitting the contact form or property inquiry form shows a success toast but does not save the submission anywhere.  
-**Recommended next step:** Create a `contact_submissions` table with columns for name, email, phone, message, property_id (optional), and created_at. Save form data on submit. Optionally send email notifications via an edge function.
+### 1. Contact Submission Review UI
+**Status:** Backend persistence is implemented.  
+**Current behavior:** Contact and property inquiry forms submit through `contact-submit`, which stores rows in `contact_submissions` and can send email notifications via Resend. There is not yet an admin UI for reviewing submissions.
+**Recommended next step:** Add an admin submissions page for filtering, reading, and deleting `contact_submissions` rows.
 
 ### 2. Leaked Password Protection
-**Status:** Configuration added to `config.toml` (`leaked_password_protection = "enabled"`), but may require platform-level activation.  
+**Status:** Local config enforces `minimum_password_length = 8`; leaked password protection may require platform-level activation.  
 **Recommended next step:** Verify enforcement via the Lovable Cloud backend settings.
 
 ### 3. Contact Information Placeholders
@@ -834,10 +834,10 @@ getDiscountPercent(185000, 165000)     // → 11
 **Current behavior:** Footer and contact page use hardcoded values. The `site_settings` table stores configuration but public components don't read from it.  
 **Recommended next step:** Create a `useSiteSettings()` hook and wire it into footer, contact page, and meta tags.
 
-### 5. Property Type Expansion
-**Status:** Database supports free-text type field; admin form offers only `apartment` and `home`.  
-**Current behavior:** Settings page allows configuring Villa and Land as default types, but PropertyForm only has Apartment and Home in its dropdown.  
-**Recommended next step:** Sync property type options between admin settings and the property creation form.
+### 5. Public Property Type Labels
+**Status:** Database and admin forms support `apartment`, `house`, `villa`, and `land`.  
+**Current behavior:** Some public listing card labels still collapse non-apartment types to the generic home label.
+**Recommended next step:** Share the full type-label mapping used by property detail pages with listing cards and admin tables.
 
 ### 6. Dark Mode Toggle
 **Status:** Dark mode CSS variables are fully defined in `index.css`.  
