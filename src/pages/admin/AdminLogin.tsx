@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Building2, LogIn, Loader2 } from "lucide-react";
@@ -71,6 +71,9 @@ const AdminLogin = () => {
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
             {t("admin_login_btn")}
           </button>
+          <Link to="/forgot-password" className="block text-center text-sm text-accent hover:underline">
+            {t("forgot_password")}
+          </Link>
         </form>
       </div>
     </div>
