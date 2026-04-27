@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FormEvent, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import HavenShell from "@/components/HavenShell";
@@ -10,8 +10,8 @@ import {
   formatSquareMetersForCard,
   PROPERTY_FIELD_LIMITS,
 } from "@/data/properties";
-import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 const SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
@@ -55,30 +55,13 @@ const Index = () => {
 
   const { data: featured = [] } = useFeaturedProperties();
   const { data: allActive = [] } = useActiveProperties();
+  const { data: siteSettings } = useSiteSettings();
   const listings = featured.length > 0 ? featured.slice(0, 6) : allActive.slice(0, 3);
-  const [heroOverrideId, setHeroOverrideId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    const loadHeroOverride = async () => {
-      const { data } = await supabase
-        .from("site_settings")
-        .select("value")
-        .eq("key", "site")
-        .maybeSingle();
-
-      if (!mounted) return;
-      const value = data?.value as { hero_property_id?: string } | undefined;
-      setHeroOverrideId(value?.hero_property_id || null);
-    };
-    loadHeroOverride();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const heroFeatured =
-    (heroOverrideId ? allActive.find((property) => property.id === heroOverrideId) : null) || listings[0];
+    (siteSettings?.hero_property_id
+      ? allActive.find((property) => property.id === siteSettings.hero_property_id)
+      : null) || listings[0];
 
   const [heroSearch, setHeroSearch] = useState("");
   const [heroType, setHeroType] = useState("");

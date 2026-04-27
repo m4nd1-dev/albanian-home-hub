@@ -18,7 +18,11 @@ const LISTING_SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
 const PRICE_MIN = 0;
 const PRICE_MAX = 500000;
-const PRICE_STEP = 0;
+const PRICE_STEP = 1;
+const AREA_MIN = 0;
+const AREA_MAX = 1000;
+const clampNumber = (value: number, min: number, max: number) =>
+  Number.isFinite(value) ? Math.min(Math.max(value, min), max) : min;
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -26,12 +30,17 @@ const Properties = () => {
   const [type, setType] = useState(params.get("type") || "all");
   const [sort, setSort] = useState("price-asc");
   const [minPrice, setMinPrice] = useState(
-    params.get("minPrice") ? Number(params.get("minPrice")) : PRICE_MIN
+    params.get("minPrice") ? clampNumber(Number(params.get("minPrice")), PRICE_MIN, PRICE_MAX) : PRICE_MIN
   );
   const [maxPrice, setMaxPrice] = useState(
-    params.get("maxPrice") ? Number(params.get("maxPrice")) : PRICE_MAX
+    params.get("maxPrice") ? clampNumber(Number(params.get("maxPrice")), PRICE_MIN, PRICE_MAX) : PRICE_MAX
   );
   const [category, setCategory] = useState("all");
+  const [rooms, setRooms] = useState(params.get("rooms") || "all");
+  const [bathrooms, setBathrooms] = useState(params.get("bathrooms") || "all");
+  const [location, setLocation] = useState(params.get("location") || "all");
+  const [minArea, setMinArea] = useState(params.get("minArea") ? clampNumber(Number(params.get("minArea")), AREA_MIN, AREA_MAX) : AREA_MIN);
+  const [maxArea, setMaxArea] = useState(params.get("maxArea") ? clampNumber(Number(params.get("maxArea")), AREA_MIN, AREA_MAX) : AREA_MAX);
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -43,6 +52,10 @@ const Properties = () => {
   const visibleCategories = normalizedType === "all"
     ? categories
     : categories.filter((category) => category.type === normalizedType);
+  const locations = useMemo(
+    () => Array.from(new Set(properties.map((property) => property.location).filter(Boolean))).sort(),
+    [properties]
+  );
 
   const filtered = useMemo<PropertyDisplay[]>(() => {
     let list = [...properties];
@@ -66,10 +79,22 @@ const Properties = () => {
     if (category !== "all") {
       list = list.filter((p) => p.categoryId === category);
     }
+    if (rooms !== "all") {
+      const minRooms = Number(rooms);
+      list = list.filter((p) => p.rooms >= minRooms);
+    }
+    if (bathrooms !== "all") {
+      const minBathrooms = Number(bathrooms);
+      list = list.filter((p) => p.bathrooms >= minBathrooms);
+    }
+    if (location !== "all") {
+      list = list.filter((p) => p.location === location);
+    }
     list = list.filter((p) => {
       const price = p.priceDiscounted || p.priceOriginal;
       return price >= minPrice && price <= maxPrice;
     });
+    list = list.filter((p) => p.squareMeters >= minArea && p.squareMeters <= maxArea);
 
     list.sort((a, b) => {
       const priceA = a.priceDiscounted || a.priceOriginal;
@@ -85,10 +110,12 @@ const Properties = () => {
     });
 
     return list;
-  }, [properties, search, type, sort, minPrice, maxPrice, category]);
+  }, [properties, search, type, sort, minPrice, maxPrice, category, rooms, bathrooms, location, minArea, maxArea]);
 
   const minPercent = ((minPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
   const maxPercent = ((maxPrice - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 100;
+  const minAreaPercent = ((minArea - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
+  const maxAreaPercent = ((maxArea - AREA_MIN) / (AREA_MAX - AREA_MIN)) * 100;
 
   const handleMinPriceChange = (value: number) => {
     setMinPrice(Math.min(value, maxPrice - PRICE_STEP));
@@ -96,6 +123,14 @@ const Properties = () => {
 
   const handleMaxPriceChange = (value: number) => {
     setMaxPrice(Math.max(value, minPrice + PRICE_STEP));
+  };
+
+  const handleMinAreaChange = (value: number) => {
+    setMinArea(Math.min(value, maxArea - 1));
+  };
+
+  const handleMaxAreaChange = (value: number) => {
+    setMaxArea(Math.max(value, minArea + 1));
   };
 
   useEffect(() => {
@@ -160,6 +195,33 @@ const Properties = () => {
               </select>
             </div>
           )}
+          <div className="filter-group">
+            <label className="filter-label">{t("filter_location")}</label>
+            <select className="filter-select" value={location} onChange={(e) => setLocation(e.target.value)}>
+              <option value="all">{t("filter_all_locations")}</option>
+              {locations.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-group">
+            <label className="filter-label">{t("filter_rooms")}</label>
+            <select className="filter-select" value={rooms} onChange={(e) => setRooms(e.target.value)}>
+              <option value="all">{t("filter_no_limit")}</option>
+              {[1, 2, 3, 4, 5].map((value) => (
+                <option key={value} value={String(value)}>{value}+</option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-group">
+            <label className="filter-label">{t("filter_bathrooms")}</label>
+            <select className="filter-select" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)}>
+              <option value="all">{t("filter_no_limit")}</option>
+              {[1, 2, 3, 4].map((value) => (
+                <option key={value} value={String(value)}>{value}+</option>
+              ))}
+            </select>
+          </div>
           <div className="filter-group filter-group-price">
             <label className="filter-label">{t("filter_price_range")}</label>
             <div className="price-range-values">
@@ -194,12 +256,48 @@ const Properties = () => {
               />
             </div>
           </div>
+          <div className="filter-group filter-group-price">
+            <label className="filter-label">{t("filter_area_range")}</label>
+            <div className="price-range-values">
+              <span>{minArea} m²</span>
+              <span>{maxArea >= AREA_MAX ? t("filter_max") : `${maxArea} m²`}</span>
+            </div>
+            <div className="price-range-slider-wrap">
+              <div className="price-range-track" />
+              <div
+                className="price-range-track-active"
+                style={{ left: `${minAreaPercent}%`, right: `${100 - maxAreaPercent}%` }}
+              />
+              <input
+                type="range"
+                min={AREA_MIN}
+                max={AREA_MAX}
+                step={1}
+                value={minArea}
+                onChange={(e) => handleMinAreaChange(Number(e.target.value))}
+                className="price-range-input"
+                aria-label={t("filter_area_range")}
+              />
+              <input
+                type="range"
+                min={AREA_MIN}
+                max={AREA_MAX}
+                step={1}
+                value={maxArea}
+                onChange={(e) => handleMaxAreaChange(Number(e.target.value))}
+                className="price-range-input"
+                aria-label={t("filter_area_range")}
+              />
+            </div>
+          </div>
           <div className="filter-group">
             <label className="filter-label">{t("filter_sort")}</label>
             <select className="filter-select" value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="price-asc">{t("filter_price_asc")}</option>
               <option value="price-desc">{t("filter_price_desc")}</option>
               <option value="newest">{t("filter_newest")}</option>
+              <option value="largest">{t("filter_largest")}</option>
+              <option value="most-viewed">{t("filter_most_viewed")}</option>
             </select>
           </div>
           <button
@@ -209,9 +307,14 @@ const Properties = () => {
               setSearch("");
               setType("all");
               setCategory("all");
+              setRooms("all");
+              setBathrooms("all");
+              setLocation("all");
               setSort("price-asc");
               setMinPrice(PRICE_MIN);
               setMaxPrice(PRICE_MAX);
+              setMinArea(AREA_MIN);
+              setMaxArea(AREA_MAX);
             }}
           >
             ✕ {t("filter_reset")}

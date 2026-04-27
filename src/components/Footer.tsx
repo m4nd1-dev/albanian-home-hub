@@ -1,9 +1,11 @@
 import { Building2, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 const Footer = () => {
   const { t } = useLanguage();
+  const { data: siteSettings } = useSiteSettings();
 
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -33,9 +35,15 @@ const Footer = () => {
           <div>
             <h4 className="font-display text-sm font-semibold mb-4 uppercase tracking-wider">{t("footer_contact")}</h4>
             <div className="flex flex-col gap-3 text-sm text-primary-foreground/70">
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-accent" /> Tiranë, Shqipëri</span>
-              <span className="flex items-center gap-2"><Phone className="w-4 h-4 text-accent" /> +355 69 XXX XXXX</span>
-              <span className="flex items-center gap-2"><Mail className="w-4 h-4 text-accent" /> info@apro.al</span>
+              {siteSettings?.address && (
+                <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-accent" /> {siteSettings.address}</span>
+              )}
+              {siteSettings?.contact_phone && (
+                <span className="flex items-center gap-2"><Phone className="w-4 h-4 text-accent" /> {siteSettings.contact_phone}</span>
+              )}
+              {siteSettings?.contact_email && (
+                <span className="flex items-center gap-2"><Mail className="w-4 h-4 text-accent" /> {siteSettings.contact_email}</span>
+              )}
             </div>
           </div>
         </div>

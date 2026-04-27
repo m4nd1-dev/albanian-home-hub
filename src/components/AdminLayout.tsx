@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Building2, Home, List, FolderTree, LogOut, Settings, Menu, X } from "lucide-react";
+import { Building2, Home, List, FolderTree, LogOut, Settings, Menu, X, Users, Inbox } from "lucide-react";
 
 const AdminLayout = () => {
   const { signOut, user } = useAuth();
@@ -13,7 +13,9 @@ const AdminLayout = () => {
   const navItems = [
     { to: "/admin", label: t("admin_dashboard"), icon: Home, end: true },
     { to: "/admin/properties", label: t("admin_properties"), icon: List },
+    { to: "/admin/inquiries", label: t("admin_inquiries"), icon: Inbox },
     { to: "/admin/categories", label: t("admin_categories"), icon: FolderTree },
+    { to: "/admin/users", label: t("admin_users"), icon: Users },
     { to: "/admin/settings", label: t("admin_settings"), icon: Settings },
   ];
 

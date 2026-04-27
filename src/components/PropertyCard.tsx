@@ -8,6 +8,7 @@ import {
   formatCountForCard,
   formatSquareMetersForCard,
   PROPERTY_FIELD_LIMITS,
+  getPropertyTypeLabelKey,
 } from "@/data/properties";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -37,7 +38,7 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
             />
             <div className="absolute top-3 left-3 flex gap-2">
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary text-primary-foreground capitalize">
-                {property.type === "apartment" ? t("type_apartment") : t("type_home")}
+                {t(getPropertyTypeLabelKey(property.type))}
               </span>
               {discount > 0 && (
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-discount text-destructive-foreground flex items-center gap-1">

@@ -69,18 +69,20 @@ Deno.serve(async (req) => {
       return jsonResp({ error: insertError.message }, 500);
     }
 
-    // Fetch admin contact email from site_settings
+    // Fetch admin contact email from the site settings JSON.
     const { data: settingsRow } = await serviceClient
       .from("site_settings")
       .select("value")
-      .eq("key", "contact_email")
+      .eq("key", "site")
       .maybeSingle();
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     const contactEmail =
       typeof settingsRow?.value === "string"
         ? settingsRow.value
-        : (settingsRow?.value as { email?: string })?.email ?? null;
+        : (settingsRow?.value as { contact_email?: string; email?: string })?.contact_email ??
+          (settingsRow?.value as { email?: string })?.email ??
+          null;
 
     if (resendApiKey && contactEmail) {
       const isPropertyInquiry = submissionSource === "property_inquiry";

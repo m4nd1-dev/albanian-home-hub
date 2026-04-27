@@ -13,17 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface SiteSettings {
-  site_name: string;
-  hero_property_id: string;
-  contact_email: string;
-  contact_phone: string;
-  address: string;
-  facebook_url: string;
-  instagram_url: string;
-  whatsapp_number: string;
-}
+import type { SiteSettings } from "@/hooks/use-site-settings";
 
 interface PropertyDefaults {
   default_status: string;
@@ -89,6 +79,7 @@ const AdminSettings = () => {
     address: "",
     facebook_url: "",
     instagram_url: "",
+    linkedin_url: "",
     whatsapp_number: "",
   });
   const [heroOptions, setHeroOptions] = useState<Array<{ id: string; title: string }>>([]);
@@ -340,6 +331,7 @@ const AdminSettings = () => {
                 <InputField label="Facebook" value={site.facebook_url} onChange={(v) => setSite({ ...site, facebook_url: v })} placeholder="https://facebook.com/..." disabled={!isAdmin} />
                 <InputField label="Instagram" value={site.instagram_url} onChange={(v) => setSite({ ...site, instagram_url: v })} placeholder="https://instagram.com/..." disabled={!isAdmin} />
               </div>
+              <InputField label="LinkedIn" value={site.linkedin_url} onChange={(v) => setSite({ ...site, linkedin_url: v })} placeholder="https://linkedin.com/company/..." disabled={!isAdmin} />
               <InputField label="WhatsApp" value={site.whatsapp_number} onChange={(v) => setSite({ ...site, whatsapp_number: v })} placeholder="+355..." disabled={!isAdmin} />
 
               {isAdmin && (
