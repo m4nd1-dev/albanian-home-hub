@@ -9,6 +9,7 @@ import {
   formatSquareMetersForCard,
   PROPERTY_FIELD_LIMITS,
 } from "@/data/properties";
+import { getOptimizedImageUrl } from "@/lib/images";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PropertyCardProps {
@@ -30,10 +31,13 @@ const PropertyCard = ({ property, index = 0 }: PropertyCardProps) => {
         <div className="bg-card rounded-xl overflow-hidden border border-border shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300">
           <div className="relative aspect-[4/3] overflow-hidden">
             <img
-              src={property.photos[0] || "/placeholder.svg"}
+              src={getOptimizedImageUrl(property.photos[0], { width: 720, height: 540 })}
               alt={property.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
+              decoding="async"
+              width="720"
+              height="540"
             />
             <div className="absolute top-3 left-3 flex gap-2">
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary text-primary-foreground capitalize">

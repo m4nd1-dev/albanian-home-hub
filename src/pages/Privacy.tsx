@@ -1,18 +1,15 @@
-import { Helmet } from "react-helmet-async";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SeoTags } from "@/lib/seo";
 
 const Privacy = () => {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   useScrollReveal(".haven-home");
 
   return (
     <HavenShell>
-      <Helmet>
-        <title>{t("meta_privacy_title")}</title>
-        <meta name="description" content={t("meta_privacy_description")} />
-      </Helmet>
+      <SeoTags title={t("meta_privacy_title")} description={t("meta_privacy_description")} path="/privacy" locale={locale} />
 
       <section className="section haven-reveal" style={{ maxWidth: 720, margin: "0 auto" }}>
         <div className="eyebrow" style={{ marginBottom: 14 }}>{t("privacy_eyebrow")}</div>

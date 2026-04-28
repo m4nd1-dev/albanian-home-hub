@@ -1,5 +1,4 @@
 import { useParams, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -12,6 +11,8 @@ import { AMENITY_KEYS } from "@/i18n/translations";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { trackEvent } from "@/lib/analytics";
+import { SeoTags } from "@/lib/seo";
+import { getOptimizedImageUrl } from "@/lib/images";
 
 const typeLabelKey: Record<string, string> = {
   apartment: "type_apartment",
@@ -65,11 +66,17 @@ const PropertyDetail = () => {
 
   const tracked = useRef(false);
   useEffect(() => {
-    if (id && !tracked.current) {
+    if (id && property && !tracked.current) {
       tracked.current = true;
       supabase.rpc("increment_property_views", { _property_id: id });
+      trackEvent("Property View", {
+        propertyId: id,
+        property: property.title,
+        location: property.location,
+        type: property.type,
+      });
     }
-  }, [id]);
+  }, [id, property]);
 
   if (isLoading) {
     return (
@@ -252,6 +259,7 @@ const PropertyDetail = () => {
   const discount = getDiscountPercent(property.priceOriginal, property.priceDiscounted);
   const typeKey = typeLabelKey[property.type] || "type_home";
   const heroPhoto = property.photos[selectedPhoto] || property.photos[0] || "/placeholder.svg";
+  const detailDescription = property.description.slice(0, 160);
   const mapQuery = property.address || property.location;
   const embeddedMapUrl = toGoogleEmbedUrl(property.googleMapsUrl, mapQuery);
   const fallbackMapLink = property.googleMapsUrl || `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}`;
@@ -284,17 +292,13 @@ const PropertyDetail = () => {
 
   return (
     <HavenShell activeNav="listings">
-      <Helmet>
-        <title>{property.title} | Apro</title>
-        <meta name="description" content={property.description.slice(0, 160)} />
-        <meta property="og:title" content={property.title} />
-        <meta property="og:description" content={property.description.slice(0, 160)} />
-        {property.photos[0] && <meta property="og:image" content={property.photos[0]} />}
-        <meta property="og:type" content="article" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={property.title} />
-        {property.photos[0] && <meta name="twitter:image" content={property.photos[0]} />}
-      </Helmet>
+      <SeoTags
+        title={`${property.title} | Apro`}
+        description={detailDescription}
+        path={`/property/${property.id}`}
+        image={property.photos[0]}
+        type="article"
+      />
       <section className="section detail-main">
         <Link to="/properties" className="detail-back">
           <ArrowLeft className="w-4 h-4" /> {t("back_to_properties")}
@@ -308,7 +312,14 @@ const PropertyDetail = () => {
               animate={{ opacity: 1 }}
               className="detail-gallery"
             >
-              <img src={heroPhoto} alt={property.title} decoding="async" fetchpriority="high" />
+              <img
+                src={getOptimizedImageUrl(heroPhoto, { width: 1200, height: 750 })}
+                alt={property.title}
+                decoding="async"
+                fetchPriority="high"
+                width="1200"
+                height="750"
+              />
             </motion.div>
 
             {property.photos.length > 1 && (
@@ -320,7 +331,14 @@ const PropertyDetail = () => {
                     onClick={() => setSelectedPhoto(i)}
                     className={`detail-thumb ${selectedPhoto === i ? "active" : ""}`}
                   >
-                    <img src={photo} alt="" loading="lazy" decoding="async" />
+                    <img
+                      src={getOptimizedImageUrl(photo, { width: 160, height: 128 })}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width="160"
+                      height="128"
+                    />
                   </button>
                 ))}
               </div>

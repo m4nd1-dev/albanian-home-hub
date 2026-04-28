@@ -215,6 +215,8 @@ npm install
 # Create .env file with:
 VITE_SUPABASE_URL=<your-supabase-url>
 VITE_SUPABASE_PUBLISHABLE_KEY=<your-anon-key>
+VITE_SITE_URL=https://apro.al
+VITE_PLAUSIBLE_DOMAIN=apro.al
 
 # 4. Start dev server
 npm run dev
