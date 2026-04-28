@@ -215,9 +215,9 @@ const Index = () => {
               {t("index_eyebrow_selection")}
             </div>
             <h2 className="section-title">
-              Featured
+              {t("featured_title")}
               <br />
-              <em>Properties</em>
+              <em>{t("featured_highlight")}</em>
             </h2>
           </div>
           <button className="see-all" type="button" onClick={() => navigate("/properties")}>

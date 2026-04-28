@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
+import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
@@ -31,6 +32,10 @@ const parseNumberInput = (value: string): number | null => {
   if (value.trim() === "") return null;
   const parsed = Number(value);
   return Number.isNaN(parsed) ? null : parsed;
+};
+
+type PropertyPayload = Database["public"]["Tables"]["properties"]["Insert"] & {
+  google_maps_url?: string | null;
 };
 
 const PropertyForm = () => {
@@ -69,9 +74,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: data.google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: data.category_id || null,
       });
       setLoading(false);
     });
@@ -181,7 +186,7 @@ const PropertyForm = () => {
 
     setSaving(true);
 
-    const payload = {
+    const payload: PropertyPayload = {
       ...form,
       title: trimmedTitle,
       description: trimmedDescription,
@@ -201,7 +206,7 @@ const PropertyForm = () => {
 
     const tryFallback = async () => {
       if (isEdit) {
-        const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
+        const { error } = await supabase.from("properties").update(payload).eq("id", id);
         if (error) {
           toast.error(error.message);
         } else {
@@ -209,7 +214,7 @@ const PropertyForm = () => {
           navigate("/admin/properties");
         }
       } else {
-        const { error } = await supabase.from("properties").insert(payload as Record<string, unknown>);
+        const { error } = await supabase.from("properties").insert(payload);
         if (error) {
           toast.error(error.message);
         } else {

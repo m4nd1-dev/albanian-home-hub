@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_SITE_SETTINGS, type SiteSettings } from "@/config/site";
+import type { Json } from "@/integrations/supabase/types";
 
 interface PropertyDefaults {
   default_status: string;
@@ -21,6 +22,8 @@ interface PropertyDefaults {
   currency: string;
   price_label: string;
 }
+
+const toJson = (value: Record<string, string>): Json => value;
 
 interface ProfileData {
   full_name: string;
@@ -141,9 +144,10 @@ const AdminSettings = () => {
 
   const saveSite = async () => {
     setSaving("site");
+    const value: Json = site;
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: site as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({ value, updated_at: new Date().toISOString(), updated_by: user?.id })
       .eq("key", "site");
     setSaving(null);
     if (error) toast.error(error.message);
@@ -152,9 +156,10 @@ const AdminSettings = () => {
 
   const savePropDefaults = async () => {
     setSaving("prop");
+    const value: Json = propDefaults as unknown as Json;
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: propDefaults as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({ value, updated_at: new Date().toISOString(), updated_by: user?.id })
       .eq("key", "property_defaults");
     setSaving(null);
     if (error) toast.error(error.message);
