@@ -86,7 +86,36 @@ Use these checklists to verify the Haven UI alignment and lazy-loading changes. 
 
 ---
 
-## 7. Quick smoke (minimal run)
+## 7. Manual browser QA matrix
+
+Run this matrix after `npm run dev` or against `npm run preview` for release checks.
+
+| Area | Desktop (>=1280px) | Tablet (~768px) | Mobile (~390px) |
+|------|---------------------|-----------------|-----------------|
+| Home → Listings → Detail | Navigate from `/` to `/properties`, open a property detail, then use the back link. | Repeat and confirm filter controls wrap cleanly. | Repeat through the hamburger/mobile layout; content should not overflow horizontally. |
+| Listings filters | Search, type, category, max price, and sort all update visible cards. | Repeat with touch-sized controls. | Repeat; range controls and selects remain usable. |
+| Property detail | Gallery thumbnails swap hero image; inquiry form submits and clears on success. | Detail columns stack acceptably. | Gallery, meta, map, and form stack without clipped content. |
+| Contact form | Required fields block empty submit; success and failure toasts are visible. | Repeat. | Repeat with virtual keyboard open. |
+| Admin login + CRUD | Log in, create/edit/delete a property, manage categories, and save settings. | Confirm admin sidebar/header remains usable. | Confirm mobile admin menu opens/closes and CRUD forms remain usable. |
+
+### Language pass
+
+Repeat the Home → Listings → Detail and Contact form paths with:
+
+- `SQ` selected.
+- `EN` selected.
+
+**Expected:** Labels, empty states, validation labels, nav/footer text, and admin headings switch language without layout breaks.
+
+### Light/dark pass
+
+If dark mode is enabled by the runtime or browser/theme provider, repeat the Home, Listings, Detail, Contact, and Admin Settings pages in both appearances.
+
+**Expected:** Text contrast remains readable, form controls and cards retain visible borders/focus states, and toasts remain legible.
+
+---
+
+## 8. Quick smoke (minimal run)
 
 If you need a fast check:
 
@@ -123,6 +152,7 @@ If you need a fast check:
 | 4. Layout | No generic nav/footer on public routes; admin separate |
 | 5. Lazy loading | Chunk requests on navigation; Loading fallback when slow |
 | 6. Regression | Filters, forms, admin, i18n unchanged |
-| 7. Quick smoke | Short path through main routes |
+| 7. Manual browser QA matrix | Responsive, language, and light/dark browser checks |
+| 8. Quick smoke | Short path through main routes |
 
 Use workflows 1–4 and 7 for a focused check of the new Haven UI; add 5 and 6 for a full pass.
