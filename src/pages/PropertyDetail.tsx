@@ -445,34 +445,38 @@ const PropertyDetail = () => {
             <h3 className="detail-inquiry-title">{t("inquiry_title")}</h3>
             <form onSubmit={handleSubmit} className="detail-inquiry" autoComplete="off">
               <input
+                name="name"
                 required
                 type="text"
                 placeholder={t("form_name")}
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 autoComplete="name"
               />
               <input
+                name="email"
                 required
                 type="email"
                 placeholder={t("form_email")}
                 value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                 autoComplete="email"
               />
               <input
+                name="phone"
                 type="tel"
                 placeholder={t("form_phone")}
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
                 autoComplete="tel"
               />
               <textarea
+                name="message"
                 required
                 rows={3}
                 placeholder={t("form_message")}
                 value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
+                onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                 autoComplete="off"
               />
               <button type="submit" disabled={sending}>

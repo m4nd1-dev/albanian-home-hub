@@ -1,38 +1,24 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Send } from "lucide-react";
-import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { supabase } from "@/integrations/supabase/client";
-import { trackEvent } from "@/lib/analytics";
+import { createContactSubmitHandler, type ContactFormState } from "@/lib/contact-submit";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [form, setForm] = useState<ContactFormState>({ name: "", email: "", phone: "", message: "" });
   const [sending, setSending] = useState(false);
   const { t } = useLanguage();
   useScrollReveal(".haven-home");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSending(true);
-    try {
-      const { error } = await supabase.functions.invoke("contact-submit", {
-        body: { ...form, source: "contact" },
-      });
-      if (error) throw error;
-      trackEvent("Contact Form Submitted");
-      toast.success(t("contact_toast"));
-      setForm({ name: "", email: "", phone: "", message: "" });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("contact_send_error");
-      toast.error(message);
-    } finally {
-      setSending(false);
-    }
-  };
+  const handleSubmit = createContactSubmitHandler({
+    form,
+    setSending,
+    resetForm: () => setForm({ name: "", email: "", phone: "", message: "" }),
+    successMessage: t("contact_toast"),
+    errorMessage: t("contact_send_error"),
+  });
 
   return (
     <HavenShell activeNav="contact">
@@ -81,10 +67,11 @@ const Contact = () => {
                 <div className="contact-field">
                   <label className="contact-label">{t("contact_name_placeholder")} *</label>
                   <input
+                    name="name"
                     required
                     type="text"
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                     className="contact-input"
                     autoComplete="name"
                   />
@@ -92,10 +79,11 @@ const Contact = () => {
                 <div className="contact-field">
                   <label className="contact-label">{t("form_email")} *</label>
                   <input
+                    name="email"
                     required
                     type="email"
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                     className="contact-input"
                     autoComplete="email"
                   />
@@ -104,9 +92,10 @@ const Contact = () => {
               <div className="contact-row contact-field">
                 <label className="contact-label">{t("contact_phone_placeholder")}</label>
                 <input
+                  name="phone"
                   type="tel"
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
                   className="contact-input"
                   autoComplete="tel"
                 />
@@ -114,10 +103,11 @@ const Contact = () => {
               <div className="contact-row contact-field">
                 <label className="contact-label">{t("form_message")} *</label>
                 <textarea
+                  name="message"
                   required
                   rows={5}
                   value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                   className="contact-textarea"
                   autoComplete="off"
                 />
