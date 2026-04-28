@@ -1,4 +1,5 @@
 import { Tables } from "@/integrations/supabase/types";
+import type { TranslationKey } from "@/i18n/translations";
 
 // DB property type (snake_case from Supabase)
 export type Property = Tables<"properties">;
@@ -68,7 +69,7 @@ export const PROPERTY_FIELD_LIMITS = {
 const CARD_COUNT_CAP = PROPERTY_FIELD_LIMITS.rooms.max;
 const CARD_SQM_COMPACT_AT = 100_000;
 
-/** Compact listing rows: cap counts so typos do not blow flex layout. */
+/** Compact listing rows: cap counts so typos do not break flex layout. */
 export const formatCountForCard = (value: number, cap: number = CARD_COUNT_CAP): string => {
   if (!Number.isFinite(value)) return "—";
   const n = Math.floor(value);
@@ -98,4 +99,11 @@ export const formatSquareMetersForCard = (sqm: number): string => {
 export const getDiscountPercent = (original: number, discounted?: number | null) => {
   if (!discounted || discounted >= original) return 0;
   return Math.round(((original - discounted) / original) * 100);
+};
+
+export const getPropertyTypeKey = (type: string): TranslationKey => {
+  if (type === "apartment") return "type_apartment";
+  if (type === "villa") return "type_villa";
+  if (type === "land") return "type_land";
+  return "type_house";
 };

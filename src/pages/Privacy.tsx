@@ -37,6 +37,13 @@ const Privacy = () => {
           </div>
 
           <div>
+            <h3 className="detail-subtitle">{t("privacy_retention_title")}</h3>
+            <p>
+              {t("privacy_retention_body")}
+            </p>
+          </div>
+
+          <div>
             <h3 className="detail-subtitle">{t("privacy_storage_title")}</h3>
             <p>
               {t("privacy_storage_intro")}

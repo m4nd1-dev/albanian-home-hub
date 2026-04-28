@@ -8,11 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [sending, setSending] = useState(false);
   const { t } = useLanguage();
+  const { data: site } = useSiteSettings();
   useScrollReveal(".haven-home");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,15 +60,19 @@ const Contact = () => {
               <div className="contact-left-blocks">
                 <div>
                   <div className="contact-block-label">{t("contact_address")}</div>
-                  <p className="contact-block-text">{t("contact_address_value")}</p>
+                  <p className="contact-block-text">{site?.address || t("contact_address_value")}</p>
                 </div>
                 <div>
                   <div className="contact-block-label">{t("contact_phone")}</div>
-                  <p className="contact-block-text">+355 69 XXX XXXX</p>
+                  <p className="contact-block-text">
+                    <a href={`tel:${(site?.contact_phone || "").replace(/\s/g, "")}`}>{site?.contact_phone}</a>
+                  </p>
                 </div>
                 <div>
                   <div className="contact-block-label">{t("contact_email_label")}</div>
-                  <p className="contact-block-text">info@apro.al</p>
+                  <p className="contact-block-text">
+                    <a href={`mailto:${site?.contact_email}`}>{site?.contact_email}</a>
+                  </p>
                 </div>
               </div>
             </div>

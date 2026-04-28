@@ -14,29 +14,36 @@ export const translations = {
   nav_open_menu: { sq: "Hap menunë", en: "Open menu" },
   nav_close_menu: { sq: "Mbyll menunë", en: "Close menu" },
   nav_language: { sq: "Gjuha", en: "Language" },
+  nav_toggle_language: { sq: "Ndrysho gjuhën", en: "Toggle language" },
+  nav_toggle_menu: { sq: "Hap ose mbyll menunë", en: "Toggle menu" },
 
   // Hero
-  meta_index_title: { sq: "Apro - Pasuri të Paluajtshme në Shqipëri", en: "Apro - Real Estate Albania" },
+  meta_index_title: { sq: "Haven - Pasuri të Paluajtshme në Shqipëri", en: "Haven - Real Estate Albania" },
   meta_index_description: {
     sq: "Zbuloni apartamente, vila dhe prona premium për shitje në gjithë Shqipërinë. Shfletoni listimet në Tiranë, Durrës, Vlorë dhe më shumë.",
     en: "Discover premium apartments, villas, and properties for sale across Albania. Browse listings in Tirana, Durrës, Vlorë, and more.",
   },
-  meta_properties_title: { sq: "Pronat | Apro", en: "Properties | Apro" },
+  meta_properties_title: { sq: "Pronat | Haven", en: "Properties | Haven" },
   meta_properties_description: {
     sq: "Shfletoni të gjitha listimet e pronave në Shqipëri - apartamente, vila dhe shtëpi për shitje në Tiranë, Durrës, Vlorë dhe më shumë.",
     en: "Browse all property listings across Albania - apartments, villas, and homes for sale in Tirana, Durrës, Vlorë, and more.",
   },
-  meta_contact_title: { sq: "Kontakt | Apro", en: "Contact | Apro" },
+  meta_contact_title: { sq: "Kontakt | Haven", en: "Contact | Haven" },
   meta_contact_description: {
     sq: "Na kontaktoni për të gjetur pronën tuaj të ëndrrave në Shqipëri.",
-    en: "Get in touch with Apro real estate - find your dream property in Albania.",
+    en: "Get in touch with Haven real estate - find your dream property in Albania.",
   },
-  meta_privacy_title: { sq: "Politika e Privatësisë | Apro", en: "Privacy Policy | Apro" },
+  meta_privacy_title: { sq: "Politika e Privatësisë | Haven", en: "Privacy Policy | Haven" },
   meta_privacy_description: {
-    sq: "Politika e privatësisë për Apro - si i trajtojmë të dhënat tuaja.",
-    en: "Privacy policy for Apro real estate - how we handle your data.",
+    sq: "Politika e privatësisë për Haven - si i trajtojmë të dhënat tuaja.",
+    en: "Privacy policy for Haven real estate - how we handle your data.",
   },
-  meta_not_found_title: { sq: "Faqja nuk u gjet | Apro", en: "Page Not Found | Apro" },
+  meta_terms_title: { sq: "Kushtet | Haven", en: "Terms | Haven" },
+  meta_terms_description: {
+    sq: "Kushtet e përdorimit për faqen, listimet dhe kërkesat te Haven.",
+    en: "Terms of use for Haven website, listings, and inquiries.",
+  },
+  meta_not_found_title: { sq: "Faqja nuk u gjet | Haven", en: "Page Not Found | Haven" },
 
   hero_title_1: { sq: "Gjeni Shtëpinë Tuaj", en: "Find Your" },
   hero_title_2: { sq: "të Ëndrrave", en: "Dream Home" },
@@ -194,14 +201,24 @@ export const translations = {
   privacy_last_updated: { sq: "Përditësuar së fundmi: Mars 2026", en: "Last updated: March 2026" },
   privacy_overview_title: { sq: "Përmbledhje", en: "Overview" },
   privacy_overview_body: {
-    sq: "Apro (\"ne\", \"na\") është një platformë listimesh të pasurive të paluajtshme. Ne respektojmë privatësinë tuaj dhe jemi të përkushtuar të mbrojmë të dhënat tuaja personale. Kjo politikë shpjegon çfarë informacioni mbledhim, si e përdorim dhe të drejtat tuaja.",
-    en: "Apro (\"we\", \"us\") is a real estate listing platform. We respect your privacy and are committed to protecting your personal data. This policy explains what information we collect, how we use it, and your rights.",
+    sq: "Haven (\"ne\", \"na\") është një platformë listimesh të pasurive të paluajtshme. Ne respektojmë privatësinë tuaj dhe mbrojmë të dhënat personale që ndani me ne. Kjo politikë shpjegon çfarë informacioni mbledhim, si e përdorim dhe të drejtat tuaja.",
+    en: "Haven (\"we\", \"us\") is a real estate listing platform. We respect your privacy and protect the personal data you share with us. This policy explains what information we collect, how we use it, and your rights.",
   },
   privacy_collect_title: { sq: "Informacioni që Mbledhim", en: "Information We Collect" },
   privacy_collect_label: { sq: "Dërgimet nga formulari i kontaktit:", en: "Contact form submissions:" },
   privacy_collect_body: {
-    sq: "Kur dërgoni formularin e kontaktit ose një kërkesë për pronë, mbledhim emrin, email-in, numrin e telefonit (opsional) dhe mesazhin. Këto të dhëna ruhen në mënyrë të sigurt për të na lejuar t'ju përgjigjemi.",
-    en: "When you submit the contact form or a property inquiry, we collect your name, email address, phone number (optional), and message. This data is stored securely to allow us to respond to your inquiry.",
+    sq: "Kur dërgoni formularin e kontaktit ose një kërkesë për pronë, mbledhim emrin, email-in, numrin e telefonit (opsional), mesazhin dhe pronën për të cilën po interesoheni. Këto të dhëna ruhen në mënyrë të sigurt për t'ju përgjigjur, për të organizuar vizita dhe për të administruar komunikimin me klientët.",
+    en: "When you submit the contact form or a property inquiry, we collect your name, email address, phone number (optional), message, and the property you are asking about. This data is stored securely so we can respond, arrange viewings, and manage client communication.",
+  },
+  privacy_retention_title: { sq: "Ruajtja e të Dhënave", en: "Data Retention" },
+  privacy_retention_body: {
+    sq: "Kërkesat ruhen vetëm për aq kohë sa nevojitet për ndjekjen e kërkesës, për detyrimet ligjore dhe për historikun e shërbimit ndaj klientit. Mund të kërkoni fshirjen ose korrigjimin e të dhënave duke na kontaktuar.",
+    en: "Inquiries are kept only as long as needed to follow up, meet legal obligations, and maintain customer service history. You can request deletion or correction by contacting us.",
+  },
+  privacy_contact_title: { sq: "Kontakt për Privatësinë", en: "Privacy Contact" },
+  privacy_contact_body: {
+    sq: "Për pyetje ose kërkesa mbi të dhënat personale, përdorni faqen e kontaktit ose email-in e publikuar në faqe.",
+    en: "For questions or requests about personal data, use the contact page or the email address published on the site.",
   },
   privacy_storage_title: { sq: "Ruajtja në Shfletues", en: "Browser Storage" },
   privacy_storage_intro: {
@@ -242,6 +259,36 @@ export const translations = {
   privacy_changes_body: {
     sq: "Ne mund ta përditësojmë këtë politikë herë pas here. Çdo ndryshim do të pasqyrohet në këtë faqe me datë të përditësuar.",
     en: "We may update this policy from time to time. Any changes will be reflected on this page with an updated date.",
+  },
+
+  // Terms
+  terms_eyebrow: { sq: "Ligjore", en: "Legal" },
+  terms_title: { sq: "Kushtet e Përdorimit", en: "Terms of Use" },
+  terms_last_updated: { sq: "Përditësuar së fundmi: Mars 2026", en: "Last updated: March 2026" },
+  terms_use_title: { sq: "Përdorimi i Faqes", en: "Website Use" },
+  terms_use_body: {
+    sq: "Duke përdorur Haven, pranoni t'i përdorni listimet, formularët dhe materialet vetëm për kërkimin ose administrimin e pronave. Nuk lejohet kopjimi masiv, keqpërdorimi i formularëve ose ndërhyrja në funksionimin e faqes.",
+    en: "By using Haven, you agree to use listings, forms, and materials only for property search or management purposes. Bulk copying, form abuse, or interference with site operation is not permitted.",
+  },
+  terms_listing_title: { sq: "Listimet e Pronave", en: "Property Listings" },
+  terms_listing_body: {
+    sq: "Çmimet, fotot, vendndodhjet dhe disponueshmëria mbahen sa më të sakta që të jetë e mundur, por mund të ndryshojnë pa njoftim. Çdo vendim blerjeje ose qiraje duhet të konfirmohet me ekipin tonë dhe dokumentacionin përkatës.",
+    en: "Prices, photos, locations, and availability are kept as accurate as possible, but may change without notice. Any purchase or rental decision should be confirmed with our team and the relevant documentation.",
+  },
+  terms_inquiries_title: { sq: "Kërkesat dhe Trajtimi i të Dhënave", en: "Inquiries and Data Handling" },
+  terms_inquiries_body: {
+    sq: "Kur na dërgoni një kërkesë, na autorizoni të përdorim të dhënat e kontaktit dhe mesazhin tuaj për t'ju përgjigjur, për të planifikuar vizita dhe për të ndjekur interesimin tuaj për pronat. Për hollësi të plota, shikoni Politikën e Privatësisë.",
+    en: "When you send an inquiry, you authorize us to use your contact details and message to respond, schedule viewings, and follow up on your property interest. See the Privacy Policy for full details.",
+  },
+  terms_liability_title: { sq: "Kufizimi i Përgjegjësisë", en: "Limitation of Liability" },
+  terms_liability_body: {
+    sq: "Haven nuk mban përgjegjësi për humbje të shkaktuara nga ndërprerje teknike, informacion i ndryshuar nga palë të treta ose vendime të marra pa verifikim profesional.",
+    en: "Haven is not liable for losses caused by technical interruptions, third-party changes to information, or decisions made without professional verification.",
+  },
+  terms_contact_title: { sq: "Kontakt", en: "Contact" },
+  terms_contact_body: {
+    sq: "Për pyetje rreth këtyre kushteve, na kontaktoni përmes faqes së kontaktit.",
+    en: "For questions about these terms, contact us through the contact page.",
   },
 
   // Footer
@@ -302,6 +349,9 @@ export const translations = {
   admin_photo_col: { sq: "Foto", en: "Photo" },
   admin_type_col: { sq: "Tipi", en: "Type" },
   admin_actions_col: { sq: "Veprime", en: "Actions" },
+  admin_edit_action: { sq: "Ndrysho", en: "Edit" },
+  admin_delete_action: { sq: "Fshi", en: "Delete" },
+  admin_delete_irreversible: { sq: "Ky veprim nuk mund të zhbëhet.", en: "This action cannot be undone." },
   admin_confirm_delete: { sq: "Jeni i sigurt që doni ta fshini?", en: "Are you sure you want to delete?" },
   admin_deleted: { sq: "Prona u fshi!", en: "Property deleted!" },
   admin_deleted_error: { sq: "Gabim gjatë fshirjes", en: "Error while deleting" },
@@ -350,6 +400,22 @@ export const translations = {
   form_price_original: { sq: "Çmimi Origjinal (€)", en: "Original Price (€)" },
   form_price_discount: { sq: "Çmimi me Zbritje (€)", en: "Discounted Price (€)" },
   form_featured: { sq: "Shëno si pronë të veçantë (Featured)", en: "Mark as featured property" },
+  form_required_error: { sq: "është e detyrueshme.", en: "is required." },
+  form_sqm_required_error: { sq: "Sipërfaqja (m²) është e detyrueshme.", en: "Square meters are required." },
+  form_non_negative_error: {
+    sq: "Çmimi, sipërfaqja, dhomat dhe banjot duhet të jenë 0 ose më shumë.",
+    en: "Price, square meters, rooms, and bathrooms must be 0 or greater.",
+  },
+  form_title_placeholder: { sq: "p.sh. Apartament 2+1 në Bllok", en: "e.g. Two-bedroom apartment in Blloku" },
+  form_desc_placeholder: { sq: "Përshkruani pronën...", en: "Describe the property..." },
+  form_location_placeholder: { sq: "p.sh. Tiranë", en: "e.g. Tirana" },
+  form_address_placeholder: { sq: "p.sh. Rruga Myslym Shyri", en: "e.g. Myslym Shyri Street" },
+  form_no_photos: {
+    sq: "Nuk ka foto ende. Ngarkoni ose vendosni një URL më poshtë.",
+    en: "No photos added yet. Upload or paste a URL below.",
+  },
+  form_add_photo: { sq: "Shto", en: "Add" },
+  form_selected_count: { sq: "të zgjedhura", en: "selected" },
   form_gmaps_label: { sq: "Google Maps URL", en: "Google Maps URL" },
   form_virtual_tour_label: { sq: "URL e Turit Virtual", en: "Virtual Tour URL" },
   virtual_tour_title: { sq: "Tur Virtual", en: "Virtual Tour" },
@@ -433,6 +499,10 @@ export const translations = {
   type_house: { sq: "Shtëpi", en: "House" },
   type_villa: { sq: "Vilë", en: "Villa" },
   type_land: { sq: "Tokë", en: "Land" },
+  settings_facebook: { sq: "Facebook", en: "Facebook" },
+  settings_instagram: { sq: "Instagram", en: "Instagram" },
+  settings_linkedin: { sq: "LinkedIn", en: "LinkedIn" },
+  settings_whatsapp: { sq: "WhatsApp", en: "WhatsApp" },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

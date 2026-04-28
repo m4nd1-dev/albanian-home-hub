@@ -16,6 +16,7 @@ const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetail = lazy(() => import("./pages/PropertyDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -36,6 +37,7 @@ const router = createBrowserRouter(
         { path: "/property/:id", element: <PropertyDetail /> },
         { path: "/contact", element: <Contact /> },
         { path: "/privacy", element: <Privacy /> },
+        { path: "/terms", element: <Terms /> },
       ],
     },
     { path: "/admin/login", element: <AdminLogin /> },

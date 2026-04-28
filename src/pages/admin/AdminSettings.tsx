@@ -13,17 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface SiteSettings {
-  site_name: string;
-  hero_property_id: string;
-  contact_email: string;
-  contact_phone: string;
-  address: string;
-  facebook_url: string;
-  instagram_url: string;
-  whatsapp_number: string;
-}
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from "@/config/site";
 
 interface PropertyDefaults {
   default_status: string;
@@ -82,14 +72,7 @@ const AdminSettings = () => {
   const [saving, setSaving] = useState<string | null>(null);
 
   const [site, setSite] = useState<SiteSettings>({
-    site_name: "Apro",
-    hero_property_id: "",
-    contact_email: "",
-    contact_phone: "",
-    address: "",
-    facebook_url: "",
-    instagram_url: "",
-    whatsapp_number: "",
+    ...DEFAULT_SITE_SETTINGS,
   });
   const [heroOptions, setHeroOptions] = useState<Array<{ id: string; title: string }>>([]);
 
@@ -122,6 +105,8 @@ const AdminSettings = () => {
             ...(siteRow.value as Partial<SiteSettings>),
             hero_property_id:
               ((siteRow.value as Partial<SiteSettings>)?.hero_property_id as string | undefined) ?? "",
+            linkedin_url:
+              ((siteRow.value as Partial<SiteSettings>)?.linkedin_url as string | undefined) ?? "",
           }));
         }
         if (propRow) setPropDefaults(propRow.value as unknown as PropertyDefaults);
@@ -194,12 +179,12 @@ const AdminSettings = () => {
     // Update password if provided
     if (profile.new_password) {
       if (profile.new_password !== profile.confirm_password) {
-        toast.error("Passwords do not match");
+        toast.error(t("settings_password_mismatch"));
         setSaving(null);
         return;
       }
       if (profile.new_password.length < 6) {
-        toast.error("Password must be at least 6 characters");
+        toast.error(t("settings_password_min"));
         setSaving(null);
         return;
       }
@@ -337,10 +322,11 @@ const AdminSettings = () => {
               <p className="text-sm font-medium text-muted-foreground">{t("settings_social")}</p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputField label="Facebook" value={site.facebook_url} onChange={(v) => setSite({ ...site, facebook_url: v })} placeholder="https://facebook.com/..." disabled={!isAdmin} />
-                <InputField label="Instagram" value={site.instagram_url} onChange={(v) => setSite({ ...site, instagram_url: v })} placeholder="https://instagram.com/..." disabled={!isAdmin} />
+                <InputField label={t("settings_facebook")} value={site.facebook_url} onChange={(v) => setSite({ ...site, facebook_url: v })} placeholder={t("settings_facebook_placeholder")} disabled={!isAdmin} />
+                <InputField label={t("settings_instagram")} value={site.instagram_url} onChange={(v) => setSite({ ...site, instagram_url: v })} placeholder={t("settings_instagram_placeholder")} disabled={!isAdmin} />
               </div>
-              <InputField label="WhatsApp" value={site.whatsapp_number} onChange={(v) => setSite({ ...site, whatsapp_number: v })} placeholder="+355..." disabled={!isAdmin} />
+              <InputField label={t("settings_linkedin")} value={site.linkedin_url} onChange={(v) => setSite({ ...site, linkedin_url: v })} placeholder={t("settings_linkedin_placeholder")} disabled={!isAdmin} />
+              <InputField label={t("settings_whatsapp")} value={site.whatsapp_number} onChange={(v) => setSite({ ...site, whatsapp_number: v })} placeholder={t("settings_whatsapp_placeholder")} disabled={!isAdmin} />
 
               {isAdmin && (
                 <div className="pt-2">

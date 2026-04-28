@@ -7,6 +7,7 @@ import { Plus, Pencil, Trash2, Search, Building2, ImageOff } from "lucide-react"
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Tables } from "@/integrations/supabase/types";
+import { getPropertyTypeKey } from "@/data/properties";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
@@ -196,7 +197,7 @@ const AdminProperties = () => {
                       <div className="text-xs text-muted-foreground mt-0.5">{p.location}</div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground capitalize">
-                      {p.type === "apartment" ? t("type_apartment") : t("type_home")}
+                      {t(getPropertyTypeKey(p.type))}
                     </td>
                     <td className="px-4 py-3">
                       <div className="text-foreground font-semibold">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</div>
@@ -210,7 +211,7 @@ const AdminProperties = () => {
                         <Link
                           to={`/admin/properties/${p.id}`}
                           className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-                          title="Edit"
+                          title={t("admin_edit_action")}
                         >
                           <Pencil className="w-4 h-4" />
                         </Link>
@@ -218,7 +219,7 @@ const AdminProperties = () => {
                           <button
                             onClick={() => setDeleteId(p.id)}
                             className="p-2 rounded-lg hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
-                            title="Delete"
+                            title={t("admin_delete_action")}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -275,7 +276,7 @@ const AdminProperties = () => {
                       <div>
                         <span className="text-foreground font-semibold text-sm">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</span>
                         <span className="text-xs text-muted-foreground ml-2 capitalize">
-                          {p.type === "apartment" ? t("type_apartment") : t("type_home")}
+                          {t(getPropertyTypeKey(p.type))}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -319,7 +320,7 @@ const AdminProperties = () => {
               {deleteTarget && (
                 <span className="font-medium text-foreground">"{deleteTarget.title}"</span>
               )}{" "}
-              — this action cannot be undone.
+              {t("admin_delete_irreversible")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

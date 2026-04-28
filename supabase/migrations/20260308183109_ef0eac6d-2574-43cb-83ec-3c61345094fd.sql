@@ -22,5 +22,5 @@ CREATE POLICY "Editors can view site settings"
 
 -- Seed default rows
 INSERT INTO public.site_settings (key, value) VALUES
-  ('site', '{"site_name": "Apro", "contact_email": "", "contact_phone": "", "address": "", "facebook_url": "", "instagram_url": "", "whatsapp_number": ""}'::jsonb),
+  ('site', '{"site_name": "Haven", "contact_email": "hello@haven.al", "contact_phone": "+355 69 700 7777", "address": "Rruga Ibrahim Rugova 56, Tirana 1019, Albania", "facebook_url": "https://www.facebook.com/havenrealestatealbania", "instagram_url": "https://www.instagram.com/haven.realestate.al", "linkedin_url": "https://www.linkedin.com/company/haven-real-estate-albania", "whatsapp_number": "+355697007777"}'::jsonb),
   ('property_defaults', '{"default_status": "active", "default_type": "apartment", "currency": "EUR", "price_label": "€"}'::jsonb);
