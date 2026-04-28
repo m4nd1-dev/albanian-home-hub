@@ -32,7 +32,7 @@ const AdminLayout = () => {
             <Building2 className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
           <span className="font-display text-base font-bold text-foreground">
-            Apro<span className="text-accent">.</span> Admin
+            Haven<span className="text-accent">.</span> Admin
           </span>
         </Link>
         <div className="ml-auto inline-flex rounded-md border border-border overflow-hidden" role="group" aria-label={t("nav_language")}>
@@ -72,7 +72,7 @@ const AdminLayout = () => {
               <Building2 className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="font-display text-lg font-bold text-foreground">
-              Apro<span className="text-accent">.</span> Admin
+              Haven<span className="text-accent">.</span> Admin
             </span>
           </Link>
         </div>

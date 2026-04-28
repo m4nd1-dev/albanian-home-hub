@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "../pages/haven-home.css";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 
 type ActiveNav = "home" | "listings" | "contact";
 
@@ -14,6 +15,13 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { t, locale, setLocale } = useLanguage();
+  const { data: site } = useSiteSettings();
+  const siteName = site?.site_name || "Haven";
+  const logo = siteName.toLowerCase() === "haven" ? (
+    <>HA<span>V</span>EN</>
+  ) : (
+    siteName
+  );
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -43,7 +51,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
     <div className="haven-home">
       <nav className="haven-nav">
         <Link to="/" className="nav-logo">
-          HA<span>V</span>EN
+          {logo}
         </Link>
 
         {/* Mobile hamburger */}
@@ -157,7 +165,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
         <div className="footer-top">
           <div>
             <span className="footer-logo">
-              HA<span>V</span>EN
+              {logo}
             </span>
             <p className="footer-tagline">
               {t("footer_tagline_haven")}
@@ -199,9 +207,21 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
           <div className="footer-col">
             <h4>{t("footer_connect")}</h4>
             <ul>
-              <li><span>{t("footer_instagram")}</span></li>
-              <li><span>{t("footer_linkedin")}</span></li>
-              <li><span>{t("footer_newsletter")}</span></li>
+              {site?.instagram_url && (
+                <li><a href={site.instagram_url} target="_blank" rel="noopener noreferrer">{t("footer_instagram")}</a></li>
+              )}
+              {site?.linkedin_url && (
+                <li><a href={site.linkedin_url} target="_blank" rel="noopener noreferrer">{t("footer_linkedin")}</a></li>
+              )}
+              {site?.facebook_url && (
+                <li><a href={site.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a></li>
+              )}
+              {site?.contact_email && (
+                <li><a href={`mailto:${site.contact_email}`}>{site.contact_email}</a></li>
+              )}
+              {site?.contact_phone && (
+                <li><a href={`tel:${site.contact_phone.replace(/\s/g, "")}`}>{site.contact_phone}</a></li>
+              )}
             </ul>
           </div>
         </div>
@@ -210,7 +230,7 @@ const HavenShell = ({ children, activeNav }: HavenShellProps) => {
           <span>
             <button type="button" className="bg-transparent border-0 p-0" style={{ cursor: "pointer", color: "inherit" }} onClick={() => navigate("/privacy")}>{t("footer_privacy")}</button>
             {" · "}
-            <span>{t("footer_terms")}</span>
+            <button type="button" className="bg-transparent border-0 p-0" style={{ cursor: "pointer", color: "inherit" }} onClick={() => navigate("/terms")}>{t("footer_terms")}</button>
           </span>
         </div>
       </footer>

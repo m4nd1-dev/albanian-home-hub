@@ -73,14 +73,16 @@ Deno.serve(async (req) => {
     const { data: settingsRow } = await serviceClient
       .from("site_settings")
       .select("value")
-      .eq("key", "contact_email")
+      .eq("key", "site")
       .maybeSingle();
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     const contactEmail =
       typeof settingsRow?.value === "string"
         ? settingsRow.value
-        : (settingsRow?.value as { email?: string })?.email ?? null;
+        : (settingsRow?.value as { contact_email?: string; email?: string })?.contact_email ??
+          (settingsRow?.value as { email?: string })?.email ??
+          null;
 
     if (resendApiKey && contactEmail) {
       const isPropertyInquiry = submissionSource === "property_inquiry";
@@ -88,9 +90,10 @@ Deno.serve(async (req) => {
         ? `New property inquiry from ${name}`
         : `New contact message from ${name}`;
 
+      const siteUrl = Deno.env.get("SITE_URL") ?? Deno.env.get("PUBLIC_SITE_URL");
       const propertyLine =
-        isPropertyInquiry && propertyId
-          ? `<p><strong>Property:</strong> ${Deno.env.get("SUPABASE_URL")!.replace(".supabase.co", "")}/property/${propertyId}</p>`
+        isPropertyInquiry && propertyId && siteUrl
+          ? `<p><strong>Property:</strong> ${escapeHtml(siteUrl.replace(/\/$/, ""))}/property/${escapeHtml(propertyId)}</p>`
           : "";
 
       const htmlBody = `
@@ -110,7 +113,7 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "APRO Contact Form <onboarding@resend.dev>",
+          from: "Haven Contact Form <onboarding@resend.dev>",
           to: [contactEmail],
           subject,
           html: htmlBody,

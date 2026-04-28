@@ -1,6 +1,7 @@
 import { Building2, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { DEFAULT_SITE_SETTINGS } from "@/config/site";
 
 const Footer = () => {
   const { t } = useLanguage();
@@ -14,7 +15,7 @@ const Footer = () => {
               <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
                 <Building2 className="w-4 h-4 text-accent-foreground" />
               </div>
-              <span className="font-display text-lg font-bold">Apro<span className="text-accent">.</span></span>
+              <span className="font-display text-lg font-bold">Haven<span className="text-accent">.</span></span>
             </div>
             <p className="text-sm text-primary-foreground/70 max-w-xs">
               {t("footer_desc")}
@@ -33,14 +34,14 @@ const Footer = () => {
           <div>
             <h4 className="font-display text-sm font-semibold mb-4 uppercase tracking-wider">{t("footer_contact")}</h4>
             <div className="flex flex-col gap-3 text-sm text-primary-foreground/70">
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-accent" /> Tiranë, Shqipëri</span>
-              <span className="flex items-center gap-2"><Phone className="w-4 h-4 text-accent" /> +355 69 XXX XXXX</span>
-              <span className="flex items-center gap-2"><Mail className="w-4 h-4 text-accent" /> info@apro.al</span>
+              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-accent" /> {DEFAULT_SITE_SETTINGS.address}</span>
+              <span className="flex items-center gap-2"><Phone className="w-4 h-4 text-accent" /> {DEFAULT_SITE_SETTINGS.contact_phone}</span>
+              <span className="flex items-center gap-2"><Mail className="w-4 h-4 text-accent" /> {DEFAULT_SITE_SETTINGS.contact_email}</span>
             </div>
           </div>
         </div>
         <div className="border-t border-primary-foreground/10 mt-10 pt-6 text-center text-xs text-primary-foreground/50">
-          © 2026 Apro Real Estate. {t("footer_rights")}
+          © 2026 Haven Real Estate. {t("footer_rights")}
         </div>
       </div>
     </footer>

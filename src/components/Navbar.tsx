@@ -25,7 +25,7 @@ const Navbar = () => {
             <Building2 className="w-5 h-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold text-foreground tracking-tight">
-            Apro<span className="text-accent">.</span>
+            Haven<span className="text-accent">.</span>
           </span>
         </Link>
 
@@ -45,7 +45,7 @@ const Navbar = () => {
           <button
             onClick={toggleLocale}
             className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Toggle language"
+            aria-label={t("nav_language")}
           >
             <Globe className="w-3.5 h-3.5" />
             {locale === "sq" ? "EN" : "SQ"}
@@ -57,7 +57,7 @@ const Navbar = () => {
           <button
             onClick={toggleLocale}
             className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-muted text-muted-foreground"
-            aria-label="Toggle language"
+            aria-label={t("nav_language")}
           >
             <Globe className="w-3.5 h-3.5" />
             {locale === "sq" ? "EN" : "SQ"}
@@ -65,7 +65,7 @@ const Navbar = () => {
           <button
             className="p-2 text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            aria-label={mobileOpen ? t("nav_close_menu") : t("nav_open_menu")}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

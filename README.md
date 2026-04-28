@@ -1,4 +1,4 @@
-# Apro — Real Estate Platform for Albania
+# Haven — Real Estate Platform for Albania
 
 > A full-stack, bilingual (Albanian 🇦🇱 / English 🇬🇧) real estate listing platform built with React, Tailwind CSS, and Lovable Cloud (Supabase).
 
@@ -32,7 +32,7 @@
 
 ## Overview
 
-Apro is a production-grade real estate listing platform targeting the Albanian market. It provides:
+Haven is a production-grade real estate listing platform targeting the Albanian market. It provides:
 
 - **Public website** — Browse, search, filter, and view property listings
 - **Admin panel** — Full CRUD for properties, user management, site settings
@@ -94,7 +94,7 @@ Apro is a production-grade real estate listing platform targeting the Albanian m
 ### Frontend architecture
 
 - **Public site (Haven)** — All public-facing pages (Home, Listings, Property detail, Contact, 404) use the **Haven** design system and a shared **HavenShell** component (`src/components/HavenShell.tsx`). HavenShell provides the single nav and footer, so changes to the public chrome are made in one place. Layout hides the generic Navbar/Footer for these routes (`/`, `/contact`, `/properties`, `/property/*`).
-- **Admin panel** — The admin area (`/admin/*`) uses a separate dark **Apro.Admin** UI (AdminLayout, sidebar, cards). It is intentionally not styled with Haven.
+- **Admin panel** — The admin area (`/admin/*`) uses a separate dark **Haven.Admin** UI (AdminLayout, sidebar, cards). It is intentionally not styled with the public Haven shell.
 - **Route-based code splitting** — Page components (Index, Properties, PropertyDetail, Contact, NotFound, and all admin pages) are loaded with `React.lazy()`. The app wraps the router in `<Suspense>` with a simple “Loading…” fallback so the initial bundle stays smaller and navigation feels responsive.
 - **404** — The catch-all route renders NotFound without Layout; NotFound itself wraps its content in HavenShell so the 404 page matches the rest of the public site.
 
@@ -205,7 +205,7 @@ Apro is a production-grade real estate listing platform targeting the Albanian m
 ```bash
 # 1. Clone the repository
 git clone <repository-url>
-cd apro
+cd haven
 
 # 2. Install dependencies
 npm install
@@ -478,13 +478,13 @@ const { user, role, signIn, signOut } = useAuth();
   2. Share link → renders as clickable link
   3. No URL → auto-generates embed from address/location
 - **View counter** — Increments on first visit via `increment_property_views` RPC
-- **Inquiry form** — Name, email, phone, message (currently toast-only)
+- **Inquiry form** — Name, email, phone, message submitted through the `contact-submit` edge function
 
 ### Contact Page (`/contact`)
 
 - Contact information cards (address, phone, email)
 - Contact form with name, email, phone, message fields
-- **Note:** Form submissions currently show a success toast but are not persisted
+- Submissions are persisted to `contact_submissions` and can trigger email notifications when configured
 
 ### 404 Page
 
@@ -723,16 +723,16 @@ getDiscountPercent(185000, 165000)     // → 11
 ### Meta Tags (`index.html`)
 
 ```html
-<title>Apro - Real Estate Albania</title>
+<title>Haven - Real Estate Albania</title>
 <meta name="description" content="Discover premium apartments, villas, and
   commercial properties for sale and rent across Albania.
   Browse listings in Tirana, Durrës, Vlorë, and more." />
-<meta property="og:title" content="Apro - Real Estate Albania" />
+<meta property="og:title" content="Haven - Real Estate Albania" />
 <meta property="og:description" content="Discover premium apartments, villas,
   and commercial properties for sale and rent across Albania." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Apro - Real Estate Albania" />
+<meta name="twitter:title" content="Haven - Real Estate Albania" />
 ```
 
 ### Additional SEO Features
@@ -749,44 +749,31 @@ getDiscountPercent(185000, 165000)     // → 11
 ## Unfinished Features & Next Steps
 
 ### 1. Contact Form Persistence
-**Status:** UI complete, not connected to backend.  
-**Current behavior:** Submitting the contact form or property inquiry form shows a success toast but does not save the submission anywhere.  
-**Recommended next step:** Create a `contact_submissions` table with columns for name, email, phone, message, property_id (optional), and created_at. Save form data on submit. Optionally send email notifications via an edge function.
+**Status:** Connected to the `contact-submit` edge function.  
+**Current behavior:** Contact and property inquiry forms submit to `contact_submissions`, then send email notifications when Resend settings are configured.
 
 ### 2. Leaked Password Protection
 **Status:** Configuration added to `config.toml` (`leaked_password_protection = "enabled"`), but may require platform-level activation.  
 **Recommended next step:** Verify enforcement via the Lovable Cloud backend settings.
 
-### 3. Contact Information Placeholders
-**Status:** Footer and contact page contain placeholder data.  
-**Current value:** Phone shows `+355 69 XXX XXXX`.  
-**Recommended next step:** Replace with real business contact information before public launch.
+### 3. Contact Information
+**Status:** Public pages use editable `site_settings` values with Haven defaults.  
+**Current value:** Address, phone, email, Facebook, Instagram, LinkedIn, and WhatsApp are managed from Admin Settings.
 
-### 4. Dynamic Site Settings Integration
-**Status:** Settings are saveable in the admin panel but not consumed by public pages.  
-**Current behavior:** Footer and contact page use hardcoded values. The `site_settings` table stores configuration but public components don't read from it.  
-**Recommended next step:** Create a `useSiteSettings()` hook and wire it into footer, contact page, and meta tags.
-
-### 5. Property Type Expansion
-**Status:** Database supports free-text type field; admin form offers only `apartment` and `home`.  
-**Current behavior:** Settings page allows configuring Villa and Land as default types, but PropertyForm only has Apartment and Home in its dropdown.  
-**Recommended next step:** Sync property type options between admin settings and the property creation form.
-
-### 6. Dark Mode Toggle
+### 4. Dark Mode Toggle
 **Status:** Dark mode CSS variables are fully defined in `index.css`.  
 **Current behavior:** Dark mode activates based on system preference (via `next-themes` dependency), but there is no manual toggle in the UI.  
 **Recommended next step:** Add a sun/moon toggle button to the navbar.
 
-### 7. Password Reset Flow
+### 5. Password Reset Flow
 **Status:** Not implemented.  
 **Current behavior:** No "Forgot Password" link exists on the admin login page.  
 **Recommended next step:** Add a forgot password form calling `supabase.auth.resetPasswordForEmail()` and create a `/reset-password` route/page.
 
-### 8. Email Notifications
-**Status:** Not implemented.  
-**Current behavior:** No emails are sent for contact form submissions, property inquiries, or account events.  
-**Recommended next step:** Create an edge function integrating a transactional email service (e.g., Resend, SendGrid) for inquiry notifications.
+### 6. Email Notifications
+**Status:** Contact and inquiry notifications are supported through Resend when `RESEND_API_KEY` and the site contact email are configured.  
+**Recommended next step:** Add account-event notifications if required.
 
 ---
 
-*Built with [Lovable](https://lovable.dev) • © 2026 Apro Real Estate*
+*Built with [Lovable](https://lovable.dev) • © 2026 Haven Real Estate*

@@ -4,13 +4,13 @@ import { useNavigate } from "react-router-dom";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useFeaturedProperties, useActiveProperties } from "@/hooks/use-properties";
+import { useSiteSettings } from "@/hooks/use-site-settings";
 import {
   formatPrice,
   formatCountForCard,
   formatSquareMetersForCard,
   PROPERTY_FIELD_LIMITS,
 } from "@/data/properties";
-import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
@@ -56,26 +56,8 @@ const Index = () => {
   const { data: featured = [] } = useFeaturedProperties();
   const { data: allActive = [] } = useActiveProperties();
   const listings = featured.length > 0 ? featured.slice(0, 6) : allActive.slice(0, 3);
-  const [heroOverrideId, setHeroOverrideId] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    const loadHeroOverride = async () => {
-      const { data } = await supabase
-        .from("site_settings")
-        .select("value")
-        .eq("key", "site")
-        .maybeSingle();
-
-      if (!mounted) return;
-      const value = data?.value as { hero_property_id?: string } | undefined;
-      setHeroOverrideId(value?.hero_property_id || null);
-    };
-    loadHeroOverride();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const { data: site } = useSiteSettings();
+  const heroOverrideId = site?.hero_property_id || null;
 
   const heroFeatured =
     (heroOverrideId ? allActive.find((property) => property.id === heroOverrideId) : null) || listings[0];
@@ -198,7 +180,7 @@ const Index = () => {
               <div className="hc-name">{heroFeatured.title}</div>
               <div className="hc-price">
                 <strong>{formatPrice(heroFeatured.priceDiscounted || heroFeatured.priceOriginal)}</strong>
-                {" · "}{heroFeatured.rooms} bed · {heroFeatured.bathrooms} bath
+                {" · "}{heroFeatured.rooms} {t("listing_card_beds")} · {heroFeatured.bathrooms} {t("listing_card_baths")}
               </div>
             </button>
           )}
@@ -233,9 +215,9 @@ const Index = () => {
               {t("index_eyebrow_selection")}
             </div>
             <h2 className="section-title">
-              Featured
+              {t("featured_title")}
               <br />
-              <em>Properties</em>
+              <em>{t("featured_highlight")}</em>
             </h2>
           </div>
           <button className="see-all" type="button" onClick={() => navigate("/properties")}>

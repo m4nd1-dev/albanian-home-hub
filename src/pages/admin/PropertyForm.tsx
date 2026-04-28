@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
+import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
@@ -31,6 +32,10 @@ const parseNumberInput = (value: string): number | null => {
   if (value.trim() === "") return null;
   const parsed = Number(value);
   return Number.isNaN(parsed) ? null : parsed;
+};
+
+type PropertyPayload = Database["public"]["Tables"]["properties"]["Insert"] & {
+  google_maps_url?: string | null;
 };
 
 const PropertyForm = () => {
@@ -69,9 +74,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: data.google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: data.category_id || null,
       });
       setLoading(false);
     });
@@ -128,35 +133,35 @@ const PropertyForm = () => {
     const trimmedLocation = form.location.trim();
 
     if (!trimmedTitle) {
-      toast.error(t("form_title_label") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_title_label")));
       return;
     }
     if (!trimmedDescription) {
-      toast.error(t("form_desc_label") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_desc_label")));
       return;
     }
     if (!trimmedLocation) {
-      toast.error(t("form_location_label") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_location_label")));
       return;
     }
     if (form.price_original == null) {
-      toast.error(t("form_price_original") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_price_original")));
       return;
     }
     if (form.square_meters == null) {
-      toast.error("m² is required.");
+      toast.error(t("form_required_field").replace("{field}", "m²"));
       return;
     }
     if (form.rooms == null) {
-      toast.error(t("form_rooms") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_rooms")));
       return;
     }
     if (form.bathrooms == null) {
-      toast.error(t("form_bathrooms") + " is required.");
+      toast.error(t("form_required_field").replace("{field}", t("form_bathrooms")));
       return;
     }
     if ((form.price_original ?? 0) < 0 || (form.square_meters ?? 0) < 0 || (form.rooms ?? 0) < 0 || (form.bathrooms ?? 0) < 0) {
-      toast.error("Price, m², rooms, and bathrooms must be 0 or greater.");
+      toast.error(t("form_validation_non_negative"));
       return;
     }
     const { rooms: rL, bathrooms: bL, squareMeters: sqL } = PROPERTY_FIELD_LIMITS;
@@ -181,7 +186,7 @@ const PropertyForm = () => {
 
     setSaving(true);
 
-    const payload = {
+    const payload: PropertyPayload = {
       ...form,
       title: trimmedTitle,
       description: trimmedDescription,
@@ -201,7 +206,7 @@ const PropertyForm = () => {
 
     const tryFallback = async () => {
       if (isEdit) {
-        const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
+        const { error } = await supabase.from("properties").update(payload).eq("id", id);
         if (error) {
           toast.error(error.message);
         } else {
@@ -209,7 +214,7 @@ const PropertyForm = () => {
           navigate("/admin/properties");
         }
       } else {
-        const { error } = await supabase.from("properties").insert(payload as Record<string, unknown>);
+        const { error } = await supabase.from("properties").insert(payload);
         if (error) {
           toast.error(error.message);
         } else {
@@ -295,13 +300,13 @@ const PropertyForm = () => {
           </div>
           <div>
             <label className={labelClass}>{t("form_title_label")} <span className="text-destructive">*</span></label>
-            <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder="e.g. Apartament 2+1 në Bllok" />
+            <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} placeholder={t("form_title_placeholder")} />
           </div>
           <div>
             <label className={labelClass}>{t("form_desc_label")} <span className="text-destructive">*</span></label>
             <textarea required rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full px-3 py-2.5 rounded-lg bg-muted text-foreground text-sm border border-transparent focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all resize-none"
-              placeholder="Describe the property..." />
+              placeholder={t("form_desc_placeholder")} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -334,11 +339,11 @@ const PropertyForm = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>{t("form_location_label")} <span className="text-destructive">*</span></label>
-              <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputClass} placeholder="e.g. Tiranë" />
+              <input required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputClass} placeholder={t("form_location_placeholder")} />
             </div>
             <div>
               <label className={labelClass}>{t("form_address_label")}</label>
-              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputClass} placeholder="e.g. Rruga Myslym Shyri" />
+              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={inputClass} placeholder={t("form_address_placeholder")} />
             </div>
           </div>
         </motion.div>
@@ -463,7 +468,7 @@ const PropertyForm = () => {
           {form.photos.length === 0 && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
               <ImageOff className="w-4 h-4 shrink-0" />
-              No photos added yet. Upload or paste a URL below.
+              {t("form_no_photos")}
             </div>
           )}
           <div>
@@ -483,7 +488,7 @@ const PropertyForm = () => {
                 disabled={!photoUrl}
                 className="h-10 px-4 rounded-lg bg-muted text-foreground text-sm font-medium hover:bg-accent/10 transition-colors disabled:opacity-40 flex items-center gap-1.5 shrink-0"
               >
-                <Plus className="w-4 h-4" /> Add
+                <Plus className="w-4 h-4" /> {t("form_add_photo_url")}
               </button>
             </div>
           </div>
@@ -494,7 +499,9 @@ const PropertyForm = () => {
           className="bg-card border border-border rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-semibold text-foreground">{t("form_amenities")}</h2>
-            <span className="text-xs text-muted-foreground">{form.amenities.length} selected</span>
+            <span className="text-xs text-muted-foreground">
+              {t("form_selected_count").replace("{count}", String(form.amenities.length))}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2">
             {AMENITY_OPTIONS.map((a) => {

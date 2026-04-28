@@ -7,6 +7,8 @@ const Layout = () => {
   const isHavenPage =
     location.pathname === "/" ||
     location.pathname === "/contact" ||
+    location.pathname === "/privacy" ||
+    location.pathname === "/terms" ||
     location.pathname.startsWith("/properties") ||
     location.pathname.startsWith("/property");
 

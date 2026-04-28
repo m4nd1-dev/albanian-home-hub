@@ -164,7 +164,7 @@ const AdminCategories = () => {
       <div className="bg-card border border-border rounded-xl p-4 space-y-3">
         <h2 className="text-sm font-semibold text-foreground">{t("category_add")}</h2>
         <p className="text-xs text-muted-foreground">
-          Add categories and assign each one to a property type.
+          {t("category_add_hint")}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
