@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Bath, BedDouble, Building2, MapPin, Ruler, Star, Tag } from "lucide-react";
+import { ArrowUpRight, Bath, BedDouble, Building2, Camera, MapPin, PlayCircle, Ruler, Star, Tag } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   PropertyDisplay,
@@ -56,6 +56,11 @@ const PropertyCard = ({ property, index = 0, priority = false }: PropertyCardPro
             <span className="property-card-badge property-card-badge-type">
               <Building2 size={13} /> {typeLabel}
             </span>
+            {property.virtualTourUrl && (
+              <span className="property-card-badge property-card-badge-tour">
+                <PlayCircle size={13} /> {t("virtual_tour_title")}
+              </span>
+            )}
             {property.isFeatured && (
               <span className="property-card-badge property-card-badge-featured">
                 <Star size={13} /> {t("index_featured_label")}
@@ -67,6 +72,11 @@ const PropertyCard = ({ property, index = 0, priority = false }: PropertyCardPro
               </span>
             )}
           </div>
+          {property.photos.length > 1 && (
+            <span className="property-card-photo-count">
+              <Camera size={14} /> {property.photos.length}
+            </span>
+          )}
           {property.status === "sold" && <div className="property-card-sold">{t("sold_label")}</div>}
         </div>
 
@@ -83,7 +93,7 @@ const PropertyCard = ({ property, index = 0, priority = false }: PropertyCardPro
             <div className="property-card-per-sqm">{formatPricePerSquareMeter(effectivePrice, property.squareMeters)}</div>
           </div>
           <div className="property-card-metrics" aria-label={t("form_details")}>
-            <span className="property-card-chip">
+            <span className="property-card-chip property-card-chip-primary">
               <Ruler size={15} /> {formatSquareMetersForCard(property.squareMeters)}
             </span>
             <span className="property-card-chip">
@@ -93,8 +103,8 @@ const PropertyCard = ({ property, index = 0, priority = false }: PropertyCardPro
               <Bath size={15} /> {formatCountForCard(property.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)} {t("bathrooms_label")}
             </span>
           </div>
-          <div className="property-card-action">
-            {t("property_view_details")} <ArrowUpRight size={15} />
+          <div className="property-card-action" aria-hidden="true">
+            <span>{t("property_view_details")}</span> <ArrowUpRight size={15} />
           </div>
         </div>
       </Link>

@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send } from "lucide-react";
+import { ArrowLeft, MapPin, BedDouble, Bath, Maximize, Eye, Tag, Building2, Send, Phone, Mail } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { formatPrice, formatPricePerSquareMeter, getDiscountPercent, formatSquareMeters } from "@/data/properties";
@@ -421,7 +421,7 @@ const PropertyDetail = () => {
           </div>
 
           <div className="detail-sidebar">
-            <div style={{ marginBottom: 24 }}>
+            <div className="detail-conversion-card">
               {property.priceDiscounted ? (
                 <>
                   <div className="detail-price-original">{formatPrice(property.priceOriginal)}</div>
@@ -440,10 +440,18 @@ const PropertyDetail = () => {
                   {formatPricePerSquareMeter(property.priceDiscounted || property.priceOriginal, property.squareMeters)}
                 </p>
               )}
+              <div className="detail-trust-row">
+                <span>{t("detail_verified")}</span>
+                {property.virtualTourUrl && <span>{t("detail_virtual_ready")}</span>}
+              </div>
+              <div className="detail-cta-row">
+                <a className="detail-cta-primary" href="#property-inquiry">{t("detail_book_viewing")}</a>
+                <a className="detail-cta-secondary" href="tel:+35569XXXXXXX">{t("detail_call_now")}</a>
+              </div>
             </div>
 
             <h3 className="detail-inquiry-title">{t("inquiry_title")}</h3>
-            <form onSubmit={handleSubmit} className="detail-inquiry" autoComplete="off">
+            <form id="property-inquiry" onSubmit={handleSubmit} className="detail-inquiry" autoComplete="off">
               <input
                 required
                 type="text"

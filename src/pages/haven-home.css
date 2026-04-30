@@ -639,6 +639,65 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   align-items: flex-end;
 }
 
+.listings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.quick-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-filter-chip,
+.view-toggle button,
+.mobile-filter-toggle {
+  min-height: 38px;
+  border: 1px solid var(--sand);
+  border-radius: 999px;
+  background: rgba(253, 250, 245, 0.72);
+  color: var(--ink);
+  font-family: "Jost", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-filter-chip {
+  padding: 9px 14px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--sand);
+  border-radius: 999px;
+  background: var(--cream);
+}
+
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+}
+
+.view-toggle button.active {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.mobile-filter-toggle,
+.filters-mobile-head {
+  display: none;
+}
+
 .haven-shell .filter-group {
   display: flex;
   flex-direction: column;
@@ -787,6 +846,10 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   color: var(--ink);
 }
 
+.filters-backdrop {
+  display: none;
+}
+
 .active-filter-chips {
   display: flex;
   flex-wrap: wrap;
@@ -905,6 +968,14 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
 
 .haven-shell .empty-state-sub {
   font-size: 13px;
+}
+
+.empty-state-lead {
+  max-width: 440px;
+  margin: 12px auto 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .haven-home .empty-state-inline {
@@ -1073,6 +1144,11 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   color: var(--white);
 }
 
+.haven-home .property-card-badge-tour {
+  background: var(--ink);
+  color: var(--white);
+}
+
 .haven-home .property-card-badge-discount {
   background: #9f2f24;
   color: var(--white);
@@ -1091,6 +1167,24 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+.haven-home .property-card-photo-count {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(26, 23, 16, 0.68);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .haven-home .property-card-body {
@@ -1188,16 +1282,88 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
   color: var(--gold);
 }
 
+.haven-home .property-card-chip-primary {
+  border-color: rgba(200, 169, 110, 0.55);
+  background: rgba(200, 169, 110, 0.14);
+}
+
 .haven-home .property-card-action {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: var(--ink);
+  margin-top: 2px;
+  padding: 12px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.map-browse-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.map-panel {
+  position: sticky;
+  top: 100px;
+  min-height: 620px;
+  border: 1px solid var(--sand);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(200, 169, 110, 0.22), transparent 25%),
+    radial-gradient(circle at 78% 68%, rgba(26, 23, 16, 0.12), transparent 22%),
+    linear-gradient(135deg, #f1eadf, #d9cbb8);
+  overflow: hidden;
+}
+
+.map-panel-inner {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  z-index: 2;
+  max-width: 360px;
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(253, 250, 245, 0.88);
+  box-shadow: 0 18px 48px rgba(26, 23, 16, 0.12);
+}
+
+.map-panel-inner p {
+  margin: 10px 0 6px;
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px;
+}
+
+.map-panel-inner span {
+  color: var(--warm-gray);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.map-pin {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--white);
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--white);
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(26, 23, 16, 0.2);
+  cursor: pointer;
+}
+
+.map-results-list {
+  display: grid;
+  gap: 18px;
 }
 
 .haven-home .property-card-skeleton .property-card-media,
@@ -1928,10 +2094,74 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
     padding-top: 120px;
   }
 
+  .listings-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .view-toggle {
+    width: 100%;
+  }
+
+  .view-toggle button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .mobile-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
   .haven-shell .filters-bar,
   .filters-bar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 420;
+    max-height: calc(100vh - 96px);
+    overflow: auto;
     flex-direction: column;
     gap: 14px;
+    margin: 0;
+    padding: 20px;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(26, 23, 16, 0.28);
+    transform: translateY(calc(100% + 32px));
+    transition: transform 0.28s ease;
+  }
+
+  .filters-bar.open {
+    transform: translateY(0);
+  }
+
+  .filters-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+  }
+
+  .filters-mobile-head button {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .filters-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 410;
+    border: 0;
+    background: rgba(26, 23, 16, 0.34);
   }
 
   .filter-group {
@@ -1957,6 +2187,16 @@ body:has(.haven-home)::-webkit-scrollbar-thumb {
 
   .listings-main {
     padding-top: 120px;
+  }
+
+  .map-browse-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-panel {
+    position: relative;
+    top: auto;
+    min-height: 360px;
   }
 
   .haven-home footer.haven-footer {

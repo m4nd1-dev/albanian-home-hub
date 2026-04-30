@@ -121,6 +121,7 @@ export const translations = {
   properties_count: { sq: "prona të gjetura", en: "properties found" },
   no_results: { sq: "Nuk u gjet asnjë pronë.", en: "No properties found." },
   no_results_hint: { sq: "Provoni të ndryshoni filtrat.", en: "Try adjusting your filters." },
+  no_results_lead: { sq: "Na tregoni çfarë po kërkoni dhe ekipi ynë mund t'ju njoftojë kur të shtohet një pronë e përshtatshme.", en: "Tell us what you are looking for and our team can alert you when a matching property is added." },
   no_results_reset: { sq: "Pastro filtrat", en: "Clear filters" },
   properties_unavailable: {
     sq: "Listimet nuk mund të ngarkohen për momentin.",
@@ -141,6 +142,7 @@ export const translations = {
   filter_search_placeholder: { sq: "Kërko sipas vendndodhjes ose emrit", en: "Search by location or name" },
   filter_price_range: { sq: "Intervali i Çmimit", en: "Price Range" },
   filter_sort: { sq: "Renditja", en: "Sort" },
+  filters_label: { sq: "Filtrat", en: "Filters" },
   filter_reset: { sq: "Rivendos", en: "Reset" },
   filter_all_types: { sq: "Të gjitha llojet", en: "All Types" },
   filter_max: { sq: "MAKS", en: "MAX" },
@@ -151,6 +153,14 @@ export const translations = {
   filter_largest: { sq: "Më të mëdhatë", en: "Largest" },
   filter_most_viewed: { sq: "Më të shikuarat", en: "Most Viewed" },
   filter_no_limit: { sq: "Pa limit", en: "No limit" },
+  quick_filters_label: { sq: "Filtra të shpejtë", en: "Quick filters" },
+  quick_under_100k: { sq: "Nën 100 mijë €", en: "Under €100k" },
+  quick_under_200k: { sq: "Nën 200 mijë €", en: "Under €200k" },
+  view_mode_label: { sq: "Mënyra e shfaqjes", en: "View mode" },
+  view_list: { sq: "Lista", en: "List" },
+  view_map: { sq: "Harta", en: "Map" },
+  map_browse_title: { sq: "Pamje me hartë", en: "Map browsing" },
+  map_browse_hint: { sq: "Paraqitje orientuese për eksplorimin sipas vendndodhjes.", en: "Location-first preview for exploring properties by area." },
 
   // Property Card
   type_apartment: { sq: "Apartament", en: "Apartment" },
@@ -160,6 +170,14 @@ export const translations = {
   listing_card_baths: { sq: "banjo", en: "baths" },
   property_view_details: { sq: "Shiko pronën", en: "View property" },
   property_price_per_sqm: { sq: "Çmimi për m²", en: "Price per m²" },
+  detail_cta_eyebrow: { sq: "Gati për vizitë?", en: "Ready to view?" },
+  detail_cta_body: {
+    sq: "Rezervoni një vizitë private ose kërkoni më shumë detaje nga ekipi ynë.",
+    en: "Book a private viewing or ask our team for more details.",
+  },
+  detail_cta_call: { sq: "Telefono", en: "Call" },
+  detail_cta_whatsapp: { sq: "WhatsApp", en: "WhatsApp" },
+  property_verified: { sq: "E verifikuar", en: "Verified" },
 
   // Property Detail
   property_not_found: { sq: "Prona nuk u gjet", en: "Property not found" },
@@ -172,6 +190,9 @@ export const translations = {
   floor_label: { sq: "Kati", en: "Floor" },
   amenities_title: { sq: "Veçoritë", en: "Features" },
   inquiry_title: { sq: "Interesohem për këtë pronë", en: "I'm interested in this property" },
+  inquiry_subtitle: { sq: "Rezervoni një vizitë private ose kërkoni më shumë informacion nga ekipi ynë.", en: "Book a private viewing or ask our team for more details." },
+  inquiry_call: { sq: "Telefono", en: "Call" },
+  inquiry_whatsapp: { sq: "WhatsApp", en: "WhatsApp" },
   form_name: { sq: "Emri juaj", en: "Your name" },
   form_email: { sq: "Email", en: "Email" },
   form_phone: { sq: "Numri i telefonit", en: "Phone number" },
