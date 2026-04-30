@@ -93,10 +93,10 @@ Apro is a production-grade real estate listing platform targeting the Albanian m
 
 ### Frontend architecture
 
-- **Public site (Haven)** — All public-facing pages (Home, Listings, Property detail, Contact, 404) use the **Haven** design system and a shared **HavenShell** component (`src/components/HavenShell.tsx`). HavenShell provides the single nav and footer, so changes to the public chrome are made in one place. Layout hides the generic Navbar/Footer for these routes (`/`, `/contact`, `/properties`, `/property/*`).
-- **Admin panel** — The admin area (`/admin/*`) uses a separate dark **Apro.Admin** UI (AdminLayout, sidebar, cards). It is intentionally not styled with Haven.
+- **Public site (Apro)** — All public-facing pages (Home, Listings, Property detail, Contact, 404) use the Apro public design system and a shared public shell component (`src/components/HavenShell.tsx`). The shell provides the single nav and footer, so changes to the public chrome are made in one place. Layout hides the generic Navbar/Footer for these routes (`/`, `/contact`, `/properties`, `/property/*`).
+- **Admin panel** — The admin area (`/admin/*`) uses a separate dark **Apro.Admin** UI (AdminLayout, sidebar, cards). It is intentionally not styled with the public marketing shell.
 - **Route-based code splitting** — Page components (Index, Properties, PropertyDetail, Contact, NotFound, and all admin pages) are loaded with `React.lazy()`. The app wraps the router in `<Suspense>` with a simple “Loading…” fallback so the initial bundle stays smaller and navigation feels responsive.
-- **404** — The catch-all route renders NotFound without Layout; NotFound itself wraps its content in HavenShell so the 404 page matches the rest of the public site.
+- **404** — The catch-all route renders NotFound without Layout; NotFound itself wraps its content in the shared public shell so the 404 page matches the rest of the public site.
 
 ---
 
@@ -131,11 +131,11 @@ Apro is a production-grade real estate listing platform targeting the Albanian m
 │   ├── index.css                  # Design tokens, fonts, utilities
 │   │
 │   ├── components/
-│   │   ├── Layout.tsx             # Wrapper: hides Navbar/Footer on Haven routes
-│   │   ├── HavenShell.tsx        # Public site chrome (Haven nav + footer)
+│   │   ├── Layout.tsx             # Wrapper: hides Navbar/Footer on public routes
+│   │   ├── HavenShell.tsx        # Public site chrome (Apro nav + footer)
 │   │   ├── AdminLayout.tsx        # Admin sidebar layout (responsive)
-│   │   ├── Navbar.tsx             # Generic navbar (non-Haven pages)
-│   │   ├── Footer.tsx             # Generic site footer (non-Haven pages)
+│   │   ├── Navbar.tsx             # Generic navbar (non-public pages)
+│   │   ├── Footer.tsx             # Generic site footer (non-public pages)
 │   │   ├── HeroSection.tsx        # Homepage hero with search
 │   │   ├── PropertyCard.tsx       # Property listing card
 │   │   ├── FilterBar.tsx          # Search/filter/sort controls

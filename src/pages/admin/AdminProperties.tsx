@@ -3,11 +3,18 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Plus, Pencil, Trash2, Search, Building2, ImageOff } from "lucide-react";
+import { Bath, BedDouble, Eye, Plus, Pencil, Ruler, Search, Trash2, Building2, ImageOff } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Tables } from "@/integrations/supabase/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  formatCountForCard,
+  formatPrice,
+  formatPricePerSquareMeter,
+  formatSquareMetersForCard,
+  PROPERTY_FIELD_LIMITS,
+} from "@/data/properties";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -94,10 +101,17 @@ const AdminProperties = () => {
     return <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${styles}`}>{label}</span>;
   };
 
+  const typeLabel = (type: string) => {
+    if (type === "apartment") return t("type_apartment");
+    if (type === "villa") return t("type_villa");
+    if (type === "land") return t("type_land");
+    return t("type_house");
+  };
+
   const deleteTarget = properties.find((p) => p.id === deleteId);
 
   return (
-    <div className="max-w-3xl mx-auto pb-8">
+    <div className="max-w-6xl mx-auto pb-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -165,9 +179,12 @@ const AdminProperties = () => {
               <tr className="border-b border-border text-left bg-muted/30">
                 <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_photo_col")}</th>
                 <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_title_col")}</th>
-                <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_type_col")}</th>
                 <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_price_col")}</th>
+                <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_area_col")}</th>
+                <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_rooms_col")}</th>
+                <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_bathrooms_col")}</th>
                 <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_status_col")}</th>
+                <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_views_col")}</th>
                 <th className="px-4 py-3 text-muted-foreground font-medium text-xs uppercase tracking-wider">{t("admin_actions_col")}</th>
               </tr>
             </thead>
@@ -191,20 +208,45 @@ const AdminProperties = () => {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="text-foreground font-medium">{p.title}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{p.location}</div>
+                    <td className="px-4 py-3 min-w-[220px]">
+                      <div className="text-foreground font-medium leading-tight">{p.title}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{p.location}</div>
+                      <div className="text-[11px] text-muted-foreground mt-1 uppercase tracking-wide">{typeLabel(p.type)}</div>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground capitalize">
-                      {p.type === "apartment" ? t("type_apartment") : t("type_home")}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-foreground font-semibold">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</div>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="text-foreground font-bold tabular-nums">{formatPrice(Number(p.price_discounted || p.price_original))}</div>
                       {p.price_discounted && (
-                        <div className="text-xs text-success">{new Intl.NumberFormat("de-DE").format(p.price_discounted)} €</div>
+                        <div className="text-xs text-muted-foreground line-through tabular-nums">{formatPrice(Number(p.price_original))}</div>
                       )}
+                      <div className="text-[11px] text-muted-foreground tabular-nums">
+                        {formatPricePerSquareMeter(Number(p.price_discounted || p.price_original), p.square_meters)}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-foreground font-medium tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Ruler className="w-3.5 h-3.5 text-muted-foreground" />
+                        {formatSquareMetersForCard(p.square_meters)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-foreground font-medium tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <BedDouble className="w-3.5 h-3.5 text-muted-foreground" />
+                        {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-foreground font-medium tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Bath className="w-3.5 h-3.5 text-muted-foreground" />
+                        {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}
+                      </span>
                     </td>
                     <td className="px-4 py-3">{statusBadge(p.status)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Eye className="w-3.5 h-3.5" />
+                        {new Intl.NumberFormat("de-DE").format(p.views_count)}
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                         <Link
@@ -230,7 +272,7 @@ const AdminProperties = () => {
               </AnimatePresence>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center">
+                  <td colSpan={9} className="px-4 py-12 text-center">
                     <Building2 className="w-10 h-10 mx-auto text-muted-foreground/40 mb-3" />
                     <p className="text-muted-foreground font-medium">{t("admin_no_properties")}</p>
                     {search && <p className="text-xs text-muted-foreground mt-1">{t("no_results_hint")}</p>}
@@ -266,36 +308,51 @@ const AdminProperties = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="text-foreground font-medium text-sm truncate">{p.title}</h3>
+                        <h3 className="text-foreground font-semibold text-sm truncate">{p.title}</h3>
                         <p className="text-xs text-muted-foreground mt-0.5">{p.location}</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5 uppercase tracking-wide">{typeLabel(p.type)}</p>
                       </div>
                       {statusBadge(p.status)}
                     </div>
-                    <div className="flex items-center justify-between mt-2">
-                      <div>
-                        <span className="text-foreground font-semibold text-sm">{new Intl.NumberFormat("de-DE").format(p.price_original)} €</span>
-                        <span className="text-xs text-muted-foreground ml-2 capitalize">
-                          {p.type === "apartment" ? t("type_apartment") : t("type_home")}
-                        </span>
+                    <div className="mt-3">
+                      <div className="text-foreground font-bold text-lg tabular-nums leading-none">
+                        {formatPrice(Number(p.price_discounted || p.price_original))}
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Link
-                          to={`/admin/properties/${p.id}`}
-                          className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </Link>
-                        {role === "admin" && (
-                          <button
-                            onClick={() => setDeleteId(p.id)}
-                            className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
+                      <div className="text-xs text-muted-foreground tabular-nums mt-1">
+                        {formatPricePerSquareMeter(Number(p.price_discounted || p.price_original), p.square_meters)}
                       </div>
                     </div>
                   </div>
+                </div>
+                <div className="grid grid-cols-4 gap-2 mt-4 text-xs">
+                  <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-muted px-2 py-2 tabular-nums">
+                    <Ruler className="w-3.5 h-3.5" /> {formatSquareMetersForCard(p.square_meters)}
+                  </span>
+                  <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-muted px-2 py-2 tabular-nums">
+                    <BedDouble className="w-3.5 h-3.5" /> {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)}
+                  </span>
+                  <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-muted px-2 py-2 tabular-nums">
+                    <Bath className="w-3.5 h-3.5" /> {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}
+                  </span>
+                  <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-muted px-2 py-2 tabular-nums">
+                    <Eye className="w-3.5 h-3.5" /> {new Intl.NumberFormat("de-DE").format(p.views_count)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-end gap-1 mt-3">
+                  <Link
+                    to={`/admin/properties/${p.id}`}
+                    className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Link>
+                  {role === "admin" && (
+                    <button
+                      onClick={() => setDeleteId(p.id)}
+                      className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </motion.div>
             ))}

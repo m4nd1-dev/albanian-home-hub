@@ -1,24 +1,19 @@
 import { useState, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { List, Map, SlidersHorizontal, X } from "lucide-react";
 import { useActiveProperties } from "@/hooks/use-properties";
 import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
-import {
-  PropertyDisplay,
-  formatPrice,
-  formatCountForCard,
-  formatSquareMetersForCard,
-  PROPERTY_FIELD_LIMITS,
-} from "@/data/properties";
+import { PropertyDisplay, formatPrice } from "@/data/properties";
 import HavenShell from "@/components/HavenShell";
+import PropertyCard, { PropertyCardSkeleton } from "@/components/PropertyCard";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-
-const LISTING_SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
 const PRICE_MIN = 0;
 const PRICE_MAX = 500000;
-const PRICE_STEP = 0;
+const PRICE_STEP = 5000;
+type ViewMode = "list" | "map";
 
 const Properties = () => {
   const [params] = useSearchParams();
@@ -32,8 +27,9 @@ const Properties = () => {
     params.get("maxPrice") ? Number(params.get("maxPrice")) : PRICE_MAX
   );
   const [category, setCategory] = useState("all");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const { t } = useLanguage();
-  const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
   useScrollReveal(".haven-home");
@@ -98,6 +94,45 @@ const Properties = () => {
     setMaxPrice(Math.max(value, minPrice + PRICE_STEP));
   };
 
+  const resetFilters = () => {
+    setSearch("");
+    setType("all");
+    setCategory("all");
+    setSort("price-asc");
+    setMinPrice(PRICE_MIN);
+    setMaxPrice(PRICE_MAX);
+  };
+
+  const quickFilters = [
+    { key: "tirana", label: "Tirana", action: () => setSearch("Tirana") },
+    { key: "apartment", label: t("type_apartment"), action: () => setType("apartment") },
+    { key: "villa", label: t("type_villa"), action: () => setType("villa") },
+    { key: "under-100", label: t("quick_under_100k"), action: () => { setMinPrice(PRICE_MIN); setMaxPrice(100000); } },
+    { key: "under-200", label: t("quick_under_200k"), action: () => { setMinPrice(PRICE_MIN); setMaxPrice(200000); } },
+  ];
+
+  const activeFilters = [
+    search && { key: "search", label: `${t("filter_search_label")}: ${search}`, clear: () => setSearch("") },
+    type !== "all" && {
+      key: "type",
+      label: `${t("filter_type")}: ${type === "apartment" ? t("type_apartment") : t(type === "villa" ? "type_villa" : type === "land" ? "type_land" : "type_house")}`,
+      clear: () => setType("all"),
+    },
+    category !== "all" && {
+      key: "category",
+      label: `${t("filter_category")}: ${categories.find((cat) => cat.id === category)?.name || category}`,
+      clear: () => setCategory("all"),
+    },
+    (minPrice !== PRICE_MIN || maxPrice !== PRICE_MAX) && {
+      key: "price",
+      label: `${t("filter_price_range")}: ${formatPrice(minPrice)} - ${maxPrice >= PRICE_MAX ? t("filter_max") : formatPrice(maxPrice)}`,
+      clear: () => {
+        setMinPrice(PRICE_MIN);
+        setMaxPrice(PRICE_MAX);
+      },
+    },
+  ].filter(Boolean) as Array<{ key: string; label: string; clear: () => void }>;
+
   useEffect(() => {
     if (category === "all") return;
     const stillVisible = visibleCategories.some((cat) => cat.id === category);
@@ -128,7 +163,44 @@ const Properties = () => {
           </p>
         </header>
 
-        <div className="filters-bar">
+        <div className="listings-toolbar">
+          <div className="quick-filter-row" aria-label={t("quick_filters_label")}>
+            {quickFilters.map((filter) => (
+              <button key={filter.key} type="button" className="quick-filter-chip" onClick={filter.action}>
+                {filter.label}
+              </button>
+            ))}
+          </div>
+          <div className="view-toggle" aria-label={t("view_mode_label")}>
+            <button
+              type="button"
+              className={viewMode === "list" ? "active" : ""}
+              onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
+            >
+              <List size={15} /> {t("view_list")}
+            </button>
+            <button
+              type="button"
+              className={viewMode === "map" ? "active" : ""}
+              onClick={() => setViewMode("map")}
+              aria-pressed={viewMode === "map"}
+            >
+              <Map size={15} /> {t("view_map")}
+            </button>
+          </div>
+          <button type="button" className="mobile-filter-toggle" onClick={() => setFiltersOpen(true)}>
+            <SlidersHorizontal size={16} /> {t("filters_button")}
+          </button>
+        </div>
+
+        <div className={`filters-bar ${filtersOpen ? "open" : ""}`}>
+          <div className="filters-mobile-head">
+            <span>{t("filters_button")}</span>
+            <button type="button" onClick={() => setFiltersOpen(false)} aria-label={t("nav_close_menu")}>
+              <X size={18} />
+            </button>
+          </div>
           <div className="filter-group">
             <label className="filter-label">{t("filter_search_label")}</label>
             <input
@@ -200,70 +272,79 @@ const Properties = () => {
               <option value="price-asc">{t("filter_price_asc")}</option>
               <option value="price-desc">{t("filter_price_desc")}</option>
               <option value="newest">{t("filter_newest")}</option>
+              <option value="largest">{t("filter_largest")}</option>
+              <option value="most-viewed">{t("filter_most_viewed")}</option>
             </select>
           </div>
           <button
             type="button"
             className="filter-reset"
-            onClick={() => {
-              setSearch("");
-              setType("all");
-              setCategory("all");
-              setSort("price-asc");
-              setMinPrice(PRICE_MIN);
-              setMaxPrice(PRICE_MAX);
-            }}
+            onClick={resetFilters}
           >
-            ✕ {t("filter_reset")}
+            {t("filter_reset")}
           </button>
         </div>
+        {filtersOpen && <button type="button" className="filters-backdrop" onClick={() => setFiltersOpen(false)} aria-label={t("nav_close_menu")} />}
+
+        {activeFilters.length > 0 && (
+          <div className="active-filter-chips" aria-label={t("filter_reset")}>
+            {activeFilters.map((filter) => (
+              <button key={filter.key} type="button" className="active-filter-chip" onClick={filter.clear}>
+                {filter.label} <span aria-hidden>×</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* LISTINGS GRID */}
         {isLoading ? (
           <div className="prop-grid">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="list-card">
-                <div className="list-card-img">
-                  <div className="prop-thumb swatch-1" />
-                </div>
-                <div className="list-card-name">{t("loading_label")}</div>
-                <div className="list-card-location">&nbsp;</div>
-              </div>
+              <PropertyCardSkeleton key={i} />
             ))}
           </div>
         ) : filtered.length > 0 ? (
-          <div className="prop-grid">
-            {filtered.map((p, i) => (
-              <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
-                <div className="list-card-img">
-                  {p.photos[0] ? (
-                    <img src={p.photos[0]} alt={p.title} loading="lazy" decoding="async" />
-                  ) : (
-                    <div className={`prop-thumb ${LISTING_SWATCHES[i % LISTING_SWATCHES.length]}`} />
-                  )}
+          viewMode === "map" ? (
+            <div className="map-browse-layout">
+              <div className="map-panel" aria-label={t("view_map")}>
+                <div className="map-panel-inner">
+                  <Map size={28} />
+                  <p>{t("map_browse_title")}</p>
+                  <span>{t("map_browse_hint")}</span>
                 </div>
-                <div className="list-card-name">{p.title}</div>
-                <div className="list-card-location">📍 {p.location}</div>
-                <div className="prop-details">
-                  <span className="prop-detail">
-                    🛏 {formatCountForCard(p.rooms, PROPERTY_FIELD_LIMITS.rooms.max)} {t("listing_card_beds")}
-                  </span>
-                  <span className="prop-detail">
-                    🛁 {formatCountForCard(p.bathrooms, PROPERTY_FIELD_LIMITS.bathrooms.max)}{" "}
-                    {t("listing_card_baths")}
-                  </span>
-                  <span className="prop-detail">📐 {formatSquareMetersForCard(p.squareMeters)}</span>
-                  <span className="list-card-price">
-                    {formatPrice(p.priceDiscounted || p.priceOriginal)}
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
+                {filtered.slice(0, 6).map((property, i) => (
+                  <button
+                    key={property.id}
+                    type="button"
+                    className="map-pin"
+                    style={{ left: `${18 + (i * 13) % 64}%`, top: `${24 + (i * 17) % 52}%` }}
+                    aria-label={property.title}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="map-results-list">
+                {filtered.slice(0, 4).map((p, i) => (
+                  <PropertyCard key={p.id} property={p} index={i} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="prop-grid">
+              {filtered.map((p, i) => (
+                <PropertyCard key={p.id} property={p} index={i} />
+              ))}
+            </div>
+          )
         ) : (
           <div className="empty-state">
             <p className="empty-state-title">{t("no_results")}</p>
             <p className="empty-state-sub">{t("no_results_hint")}</p>
+            <p className="empty-state-lead">{t("no_results_lead")}</p>
+            <button type="button" className="empty-state-reset" onClick={resetFilters}>
+              {t("no_results_reset")}
+            </button>
           </div>
         )}
       </section>

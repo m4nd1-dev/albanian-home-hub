@@ -58,6 +58,11 @@ export const toDisplay = (p: Property): PropertyDisplay => ({
 export const formatPrice = (price: number) =>
   new Intl.NumberFormat("de-DE").format(price) + " €";
 
+export const formatPricePerSquareMeter = (price: number, squareMeters: number): string => {
+  if (!Number.isFinite(price) || !Number.isFinite(squareMeters) || squareMeters <= 0) return "—";
+  return `${new Intl.NumberFormat("de-DE").format(Math.round(price / squareMeters))} €/m²`;
+};
+
 /** Sane limits for admin validation (also caps card display for legacy bad data). */
 export const PROPERTY_FIELD_LIMITS = {
   rooms: { min: 1, max: 50 },
