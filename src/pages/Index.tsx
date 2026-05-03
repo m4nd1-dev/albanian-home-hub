@@ -1,5 +1,4 @@
 import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -12,6 +11,9 @@ import {
 } from "@/data/properties";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackEvent } from "@/lib/analytics";
+import { getOptimizedImageUrl } from "@/lib/images";
+import { SeoTags } from "@/lib/seo";
 
 const SWATCHES = ["swatch-1", "swatch-2", "swatch-3"];
 
@@ -90,18 +92,19 @@ const Index = () => {
     if (heroSearch.trim()) params.set("q", heroSearch.trim());
     if (heroType) params.set("type", heroType);
     if (heroMaxPrice) params.set("maxPrice", heroMaxPrice);
+    trackEvent("Search", {
+      source: "home_hero",
+      query: heroSearch.trim(),
+      type: heroType || "all",
+      maxPrice: heroMaxPrice || "none",
+    });
     const qs = params.toString();
     navigate(qs ? `/properties?${qs}` : "/properties");
   };
 
   return (
     <HavenShell activeNav="home">
-      <Helmet>
-        <title>{t("meta_index_title")}</title>
-        <meta name="description" content={t("meta_index_description")} />
-        <meta property="og:title" content={t("meta_index_title")} />
-        <meta property="og:description" content={t("meta_index_description")} />
-      </Helmet>
+      <SeoTags title={t("meta_index_title")} description={t("meta_index_description")} locale={locale} />
       {/* HERO */}
       <section className="hero">
         <div className="hero-left">
@@ -168,11 +171,14 @@ const Index = () => {
               aria-label={`${t("index_featured_label")}: ${heroFeatured.title}`}
             >
               <img
-                src={heroFeatured.photos[0]}
+                src={getOptimizedImageUrl(heroFeatured.photos[0], { width: 1200, height: 900, quality: 82 })}
                 alt={heroFeatured.title}
                 className="hero-featured-image"
                 loading="eager"
                 decoding="async"
+                fetchPriority="high"
+                width="1200"
+                height="900"
               />
             </button>
           )}
@@ -264,12 +270,14 @@ const Index = () => {
                     {p.photos[0] ? (
                       <img
                         className="prop-thumb"
-                        src={p.photos[0]}
+                        src={getOptimizedImageUrl(p.photos[0], { width: 720, height: 540, quality: 80 })}
                         alt={p.title}
                         style={{ objectFit: "cover" }}
                         loading={i === 0 ? "eager" : "lazy"}
                         decoding="async"
-                        {...(i === 0 ? { fetchpriority: "high" } : {})}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        width="720"
+                        height="540"
                       />
                     ) : (
                       <div className={`prop-thumb ${SWATCHES[i % SWATCHES.length]}`} />

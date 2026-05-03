@@ -1,9 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useActiveProperties } from "@/hooks/use-properties";
 import { useCategories } from "@/hooks/use-categories";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackEvent } from "@/lib/analytics";
+import { getOptimizedImageUrl } from "@/lib/images";
+import { SeoTags } from "@/lib/seo";
 import {
   PropertyDisplay,
   formatPrice,
@@ -32,7 +34,7 @@ const Properties = () => {
     params.get("maxPrice") ? Number(params.get("maxPrice")) : PRICE_MAX
   );
   const [category, setCategory] = useState("all");
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const navigate = useNavigate();
 
   const { data: properties = [], isLoading } = useActiveProperties();
@@ -99,6 +101,28 @@ const Properties = () => {
   };
 
   useEffect(() => {
+    if (!search.trim()) return;
+    const handle = window.setTimeout(() => {
+      trackEvent("Search", { query: search.trim(), results: filtered.length });
+    }, 700);
+    return () => window.clearTimeout(handle);
+  }, [search, filtered.length]);
+
+  useEffect(() => {
+    const usingFilters =
+      type !== "all" || category !== "all" || minPrice !== PRICE_MIN || maxPrice !== PRICE_MAX || sort !== "price-asc";
+    if (!usingFilters) return;
+    trackEvent("Filter Used", {
+      type,
+      category,
+      minPrice,
+      maxPrice: maxPrice >= PRICE_MAX ? "max" : maxPrice,
+      sort,
+      results: filtered.length,
+    });
+  }, [type, category, minPrice, maxPrice, sort, filtered.length]);
+
+  useEffect(() => {
     if (category === "all") return;
     const stillVisible = visibleCategories.some((cat) => cat.id === category);
     if (!stillVisible) setCategory("all");
@@ -106,12 +130,12 @@ const Properties = () => {
 
   return (
     <HavenShell activeNav="listings">
-      <Helmet>
-        <title>{t("meta_properties_title")}</title>
-        <meta name="description" content={t("meta_properties_description")} />
-        <meta property="og:title" content={t("meta_properties_title")} />
-        <meta property="og:description" content={t("meta_properties_description")} />
-      </Helmet>
+      <SeoTags
+        title={t("meta_properties_title")}
+        description={t("meta_properties_description")}
+        path="/properties"
+        locale={locale}
+      />
       {/* LISTINGS HEADER + FILTERS */}
       <section className="section listings-main haven-reveal">
         <header className="section-hdr">
@@ -237,7 +261,14 @@ const Properties = () => {
               <article key={p.id} className="list-card" onClick={() => navigate(`/property/${p.id}`)}>
                 <div className="list-card-img">
                   {p.photos[0] ? (
-                    <img src={p.photos[0]} alt={p.title} loading="lazy" decoding="async" />
+                    <img
+                      src={getOptimizedImageUrl(p.photos[0], { width: 720, height: 540, quality: 80 })}
+                      alt={p.title}
+                      loading="lazy"
+                      decoding="async"
+                      width={720}
+                      height={540}
+                    />
                   ) : (
                     <div className={`prop-thumb ${LISTING_SWATCHES[i % LISTING_SWATCHES.length]}`} />
                   )}

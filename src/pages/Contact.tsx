@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import { SeoTags } from "@/lib/seo";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
@@ -36,12 +36,7 @@ const Contact = () => {
 
   return (
     <HavenShell activeNav="contact">
-      <Helmet>
-        <title>{t("meta_contact_title")}</title>
-        <meta name="description" content={t("meta_contact_description")} />
-        <meta property="og:title" content={t("meta_contact_title")} />
-        <meta property="og:description" content={t("meta_contact_description")} />
-      </Helmet>
+      <SeoTags title={t("meta_contact_title")} description={t("meta_contact_description")} path="/contact" />
       {/* CONTACT SECTION */}
       <section className="section contact-main haven-reveal">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
