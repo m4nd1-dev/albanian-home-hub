@@ -10,6 +10,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { validateContactInput } from "@/lib/security-validation";
 import { trackEvent } from "@/lib/analytics";
 import { SeoTags } from "@/lib/seo";
 import { getOptimizedImageUrl } from "@/lib/images";
@@ -266,14 +267,20 @@ const PropertyDetail = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validation = validateContactInput(form);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
+      return;
+    }
+
     setSending(true);
     try {
       const { error } = await supabase.functions.invoke("contact-submit", {
         body: {
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          message: form.message,
+          name: validation.data.name,
+          email: validation.data.email,
+          phone: validation.data.phone,
+          message: validation.data.message,
           source: "property_inquiry",
           propertyId: property.id,
         },

@@ -13,6 +13,13 @@ const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^(?=(?:.*\d){3,})[+\d\s().-]{3,32}$/;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const trimToMax = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
 function jsonResp(data: object, status: number) {
   return new Response(JSON.stringify(data), {
     status,
@@ -40,11 +47,22 @@ Deno.serve(async (req) => {
       propertyId?: string;
     };
 
-    if (!name || !email || !message) {
-      return jsonResp(
-        { error: "Missing required fields: name, email, message" },
-        400
-      );
+    const submission = {
+      name: trimToMax(name, 100),
+      email: trimToMax(email, 254).toLowerCase(),
+      phone: trimToMax(phone, 32),
+      message: trimToMax(message, 2_000),
+      propertyId: trimToMax(propertyId, 36),
+    };
+
+    if (!submission.name || !emailPattern.test(submission.email) || !submission.message) {
+      return jsonResp({ error: "Provide a name, valid email, and message." }, 400);
+    }
+    if (submission.phone && !phonePattern.test(submission.phone)) {
+      return jsonResp({ error: "Phone number contains unsupported characters." }, 400);
+    }
+    if (source === "property_inquiry" && !uuidPattern.test(submission.propertyId)) {
+      return jsonResp({ error: "A valid property id is required." }, 400);
     }
 
     const serviceClient = createClient(
@@ -57,12 +75,12 @@ Deno.serve(async (req) => {
     const { error: insertError } = await serviceClient
       .from("contact_submissions")
       .insert({
-        name,
-        email,
-        phone: phone || null,
-        message,
+        name: submission.name,
+        email: submission.email,
+        phone: submission.phone || null,
+        message: submission.message,
         source: submissionSource,
-        property_id: propertyId || null,
+        property_id: submissionSource === "property_inquiry" ? submission.propertyId : null,
       });
 
     if (insertError) {
@@ -85,21 +103,21 @@ Deno.serve(async (req) => {
     if (resendApiKey && contactEmail) {
       const isPropertyInquiry = submissionSource === "property_inquiry";
       const subject = isPropertyInquiry
-        ? `New property inquiry from ${name}`
-        : `New contact message from ${name}`;
+        ? `New property inquiry from ${submission.name}`
+        : `New contact message from ${submission.name}`;
 
       const propertyLine =
-        isPropertyInquiry && propertyId
-          ? `<p><strong>Property:</strong> ${Deno.env.get("SUPABASE_URL")!.replace(".supabase.co", "")}/property/${propertyId}</p>`
+        isPropertyInquiry && submission.propertyId
+          ? `<p><strong>Property:</strong> ${Deno.env.get("SUPABASE_URL")!.replace(".supabase.co", "")}/property/${submission.propertyId}</p>`
           : "";
 
       const htmlBody = `
         <h2>${subject}</h2>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-        ${phone ? `<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>` : ""}
+        <p><strong>Name:</strong> ${escapeHtml(submission.name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(submission.email)}</p>
+        ${submission.phone ? `<p><strong>Phone:</strong> ${escapeHtml(submission.phone)}</p>` : ""}
         <p><strong>Message:</strong></p>
-        <p>${escapeHtml(message)}</p>
+        <p>${escapeHtml(submission.message)}</p>
         ${propertyLine}
       `.trim();
 

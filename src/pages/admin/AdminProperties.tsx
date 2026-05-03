@@ -48,21 +48,16 @@ const AdminProperties = () => {
 
   const handleDelete = async () => {
     if (!deleteId) return;
+    if (role !== "admin") {
+      toast.error("Forbidden: admin only");
+      setDeleteId(null);
+      return;
+    }
     const { data, error } = await supabase.functions.invoke("admin-properties", {
       body: { action: "delete", id: deleteId },
     });
     if (data?.error || error) {
-      const now = new Date().toISOString();
-      const { error: updateError } = await supabase
-        .from("properties")
-        .update({ deleted_at: now, updated_at: now })
-        .eq("id", deleteId);
-      if (updateError) {
-        toast.error((data?.error as string) ?? error?.message ?? updateError.message ?? t("admin_deleted_error"));
-      } else {
-        toast.success(t("admin_deleted"));
-        fetchProperties();
-      }
+      toast.error((data?.error as string) ?? error?.message ?? t("admin_deleted_error"));
     } else {
       toast.success(t("admin_deleted"));
       fetchProperties();

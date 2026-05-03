@@ -8,4 +8,16 @@ min_length = 8
 leaked_password_protection = "enabled"
 
 [functions.admin-create-user]
+verify_jwt = true
+
+[functions.admin-delete-user]
+verify_jwt = true
+
+[functions.admin-update-user]
+verify_jwt = true
+
+[functions.admin-properties]
+verify_jwt = true
+
+[functions.contact-submit]
 verify_jwt = false

@@ -13,6 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Json } from "@/integrations/supabase/types";
+import {
+  validateProfileInput,
+  validatePropertyDefaults,
+  validateSiteSettings,
+} from "@/lib/security-validation";
 
 interface SiteSettings {
   site_name: string;
@@ -155,10 +161,22 @@ const AdminSettings = () => {
   }, [user]);
 
   const saveSite = async () => {
+    const validation = validateSiteSettings(site);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
+      return;
+    }
     setSaving("site");
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: site as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({
+        value: {
+          ...validation.data,
+          hero_property_id: site.hero_property_id,
+        } satisfies Json,
+        updated_at: new Date().toISOString(),
+        updated_by: user?.id,
+      })
       .eq("key", "site");
     setSaving(null);
     if (error) toast.error(error.message);
@@ -166,10 +184,19 @@ const AdminSettings = () => {
   };
 
   const savePropDefaults = async () => {
+    const validation = validatePropertyDefaults(propDefaults);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
+      return;
+    }
     setSaving("prop");
     const { error } = await supabase
       .from("site_settings")
-      .update({ value: propDefaults as any, updated_at: new Date().toISOString(), updated_by: user?.id })
+      .update({
+        value: validation.data satisfies Json,
+        updated_at: new Date().toISOString(),
+        updated_by: user?.id,
+      })
       .eq("key", "property_defaults");
     setSaving(null);
     if (error) toast.error(error.message);
@@ -177,12 +204,17 @@ const AdminSettings = () => {
   };
 
   const saveProfile = async () => {
+    const validation = validateProfileInput(profile);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
+      return;
+    }
     setSaving("profile");
 
     // Update name
     const { error: nameErr } = await supabase
       .from("profiles")
-      .update({ full_name: profile.full_name })
+      .update({ full_name: validation.data.full_name })
       .eq("user_id", user!.id);
 
     if (nameErr) {
@@ -192,18 +224,8 @@ const AdminSettings = () => {
     }
 
     // Update password if provided
-    if (profile.new_password) {
-      if (profile.new_password !== profile.confirm_password) {
-        toast.error("Passwords do not match");
-        setSaving(null);
-        return;
-      }
-      if (profile.new_password.length < 6) {
-        toast.error("Password must be at least 6 characters");
-        setSaving(null);
-        return;
-      }
-      const { error: pwErr } = await supabase.auth.updateUser({ password: profile.new_password });
+    if (validation.data.new_password) {
+      const { error: pwErr } = await supabase.auth.updateUser({ password: validation.data.new_password });
       if (pwErr) {
         toast.error(pwErr.message);
         setSaving(null);

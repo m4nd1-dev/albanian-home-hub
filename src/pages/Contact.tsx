@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/analytics";
 import { SeoTags } from "@/lib/seo";
 import HavenShell from "@/components/HavenShell";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { validateContactInput } from "@/lib/security-validation";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
@@ -17,10 +18,15 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validation = validateContactInput(form);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
+      return;
+    }
     setSending(true);
     try {
       const { error } = await supabase.functions.invoke("contact-submit", {
-        body: { ...form, source: "contact" },
+        body: { ...validation.data, source: "contact" },
       });
       if (error) throw error;
       trackEvent("Contact Form Submitted");

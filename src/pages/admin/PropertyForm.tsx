@@ -1,11 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { useCategories } from "@/hooks/use-categories";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AMENITY_KEYS } from "@/i18n/translations";
 import { PROPERTY_FIELD_LIMITS } from "@/data/properties";
+import {
+  ALLOWED_IMAGE_EXTENSIONS,
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_UPLOAD_BYTES,
+  validateImageFile,
+  validatePhotoUrl,
+  validatePropertyInput,
+} from "@/lib/security-validation";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Loader2, Save, ArrowLeft, X, Upload, Plus, ImageOff, Star, DollarSign, Info, Layers } from "lucide-react";
@@ -32,6 +41,8 @@ const parseNumberInput = (value: string): number | null => {
   const parsed = Number(value);
   return Number.isNaN(parsed) ? null : parsed;
 };
+
+type PropertyRow = Tables<"properties">;
 
 const PropertyForm = () => {
   const { id } = useParams();
@@ -69,9 +80,9 @@ const PropertyForm = () => {
         floor: data.floor, total_floors: data.total_floors,
         price_original: data.price_original, price_discounted: data.price_discounted,
         amenities: data.amenities || [], photos: data.photos || [],
-        google_maps_url: (data as any).google_maps_url || "",
+        google_maps_url: (data as PropertyRow).google_maps_url || "",
         is_featured: data.is_featured, status: data.status,
-        category_id: (data as any).category_id || null,
+        category_id: (data as PropertyRow).category_id || null,
       });
       setLoading(false);
     });
@@ -91,13 +102,23 @@ const PropertyForm = () => {
     if (!files) return;
     setUploading(true);
     for (const file of Array.from(files)) {
-      const ext = file.name.split(".").pop();
+      const validationErrors = validateImageFile(file);
+      if (validationErrors.length) {
+        toast.error(validationErrors[0]);
+        continue;
+      }
+      const ext = file.name.split(".").pop()?.toLowerCase();
+      if (!ext) continue;
       const path = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("property-images").upload(path, file);
+      const { error } = await supabase.storage.from("property-images").upload(path, file, {
+        contentType: file.type,
+        cacheControl: "3600",
+      });
       if (error) { toast.error(t("form_upload_error") + ": " + error.message); continue; }
       const { data: { publicUrl } } = supabase.storage.from("property-images").getPublicUrl(path);
       setForm((prev) => ({ ...prev, photos: [...prev.photos, publicUrl] }));
     }
+    e.target.value = "";
     setUploading(false);
   };
 
@@ -106,8 +127,13 @@ const PropertyForm = () => {
   };
 
   const addPhotoUrl = () => {
-    if (!photoUrl) return;
-    setForm((prev) => ({ ...prev, photos: [...prev.photos, photoUrl] }));
+    const { url, errors } = validatePhotoUrl(photoUrl);
+    if (!url) return;
+    if (errors.length) {
+      toast.error(errors[0]);
+      return;
+    }
+    setForm((prev) => ({ ...prev, photos: [...prev.photos, url] }));
     setPhotoUrl("");
   };
 
@@ -123,59 +149,9 @@ const PropertyForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const trimmedTitle = form.title.trim();
-    const trimmedDescription = form.description.trim();
-    const trimmedLocation = form.location.trim();
-
-    if (!trimmedTitle) {
-      toast.error(t("form_title_label") + " is required.");
-      return;
-    }
-    if (!trimmedDescription) {
-      toast.error(t("form_desc_label") + " is required.");
-      return;
-    }
-    if (!trimmedLocation) {
-      toast.error(t("form_location_label") + " is required.");
-      return;
-    }
-    if (form.price_original == null) {
-      toast.error(t("form_price_original") + " is required.");
-      return;
-    }
-    if (form.square_meters == null) {
-      toast.error("m² is required.");
-      return;
-    }
-    if (form.rooms == null) {
-      toast.error(t("form_rooms") + " is required.");
-      return;
-    }
-    if (form.bathrooms == null) {
-      toast.error(t("form_bathrooms") + " is required.");
-      return;
-    }
-    if ((form.price_original ?? 0) < 0 || (form.square_meters ?? 0) < 0 || (form.rooms ?? 0) < 0 || (form.bathrooms ?? 0) < 0) {
-      toast.error("Price, m², rooms, and bathrooms must be 0 or greater.");
-      return;
-    }
-    const { rooms: rL, bathrooms: bL, squareMeters: sqL } = PROPERTY_FIELD_LIMITS;
-    if (
-      (form.rooms ?? 0) < rL.min ||
-      (form.rooms ?? 0) > rL.max
-    ) {
-      toast.error(t("form_validation_rooms_range"));
-      return;
-    }
-    if ((form.bathrooms ?? 0) < bL.min || (form.bathrooms ?? 0) > bL.max) {
-      toast.error(t("form_validation_bathrooms_range"));
-      return;
-    }
-    if (
-      (form.square_meters ?? 0) < sqL.min ||
-      (form.square_meters ?? 0) > sqL.max
-    ) {
-      toast.error(t("form_validation_sqm_range"));
+    const validation = validatePropertyInput(form);
+    if (validation.errors.length) {
+      toast.error(validation.errors[0]);
       return;
     }
 
@@ -183,9 +159,10 @@ const PropertyForm = () => {
 
     const payload = {
       ...form,
-      title: trimmedTitle,
-      description: trimmedDescription,
-      location: trimmedLocation,
+      title: validation.data.title,
+      description: validation.data.description,
+      location: validation.data.location,
+      address: validation.data.address,
       square_meters: form.square_meters ?? 0,
       rooms: form.rooms ?? 0,
       bathrooms: form.bathrooms ?? 0,
@@ -193,30 +170,10 @@ const PropertyForm = () => {
       price_discounted: form.price_discounted || null,
       floor: form.floor || null,
       total_floors: form.total_floors || null,
-      google_maps_url: form.google_maps_url || null,
-      type: form.type === "home" ? "house" : form.type,
+      google_maps_url: validation.data.google_maps_url || null,
+      type: validation.data.type,
       category_id: form.category_id || null,
       created_by: user?.id,
-    };
-
-    const tryFallback = async () => {
-      if (isEdit) {
-        const { error } = await supabase.from("properties").update(payload as Record<string, unknown>).eq("id", id);
-        if (error) {
-          toast.error(error.message);
-        } else {
-          toast.success(t("form_updated"));
-          navigate("/admin/properties");
-        }
-      } else {
-        const { error } = await supabase.from("properties").insert(payload as Record<string, unknown>);
-        if (error) {
-          toast.error(error.message);
-        } else {
-          toast.success(t("form_added"));
-          navigate("/admin/properties");
-        }
-      }
     };
 
     try {
@@ -225,7 +182,7 @@ const PropertyForm = () => {
           body: { action: "update", id, ...payload },
         });
         if (res?.error || error) {
-          await tryFallback();
+          toast.error((res?.error as string | undefined) ?? error?.message ?? t("form_save_error"));
         } else {
           toast.success(t("form_updated"));
           navigate("/admin/properties");
@@ -235,14 +192,14 @@ const PropertyForm = () => {
           body: { action: "create", ...payload },
         });
         if (res?.error || error) {
-          await tryFallback();
+          toast.error((res?.error as string | undefined) ?? error?.message ?? t("form_save_error"));
         } else {
           toast.success(t("form_added"));
           navigate("/admin/properties");
         }
       }
-    } catch {
-      await tryFallback();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("form_save_error"));
     } finally {
       setSaving(false);
     }
@@ -457,9 +414,19 @@ const PropertyForm = () => {
                   <span className="text-xs font-medium">{t("form_upload")}</span>
                 </>
               )}
-              <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" disabled={uploading} />
+              <input
+                type="file"
+                accept={ALLOWED_IMAGE_EXTENSIONS.map((ext) => `.${ext}`).join(",")}
+                multiple
+                onChange={handlePhotoUpload}
+                className="hidden"
+                disabled={uploading}
+              />
             </label>
           </div>
+          <p className="text-xs text-muted-foreground">
+            JPG, PNG, or WebP only. Max {MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB per image.
+          </p>
           {form.photos.length === 0 && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
               <ImageOff className="w-4 h-4 shrink-0" />
