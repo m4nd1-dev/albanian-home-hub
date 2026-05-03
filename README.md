@@ -253,7 +253,7 @@ The central table storing all property listings.
 | `id` | uuid | `gen_random_uuid()` | No | Primary key |
 | `title` | text | — | No | Property title |
 | `description` | text | `''` | No | Full description |
-| `type` | text | `'apartment'` | No | Property type (`apartment`, `home`) |
+| `type` | text | `'apartment'` | No | Property type (`apartment`, `house`, `villa`, `land`) |
 | `location` | text | `''` | No | City/area name |
 | `address` | text | `''` | No | Street address |
 | `square_meters` | integer | `0` | No | Area in m² |
@@ -273,6 +273,21 @@ The central table storing all property listings.
 | `created_by` | uuid | — | Yes | User who created it |
 | `created_at` | timestamptz | `now()` | No | Creation timestamp |
 | `updated_at` | timestamptz | `now()` | No | Last update timestamp |
+| `deleted_at` | timestamptz | — | Yes | Soft-delete marker |
+| `category_id` | uuid | — | Yes | Optional category reference |
+
+#### `categories`
+
+Hierarchical property categories grouped by property type.
+
+| Column | Type | Default | Nullable | Description |
+|--------|------|---------|----------|-------------|
+| `id` | uuid | `gen_random_uuid()` | No | Primary key |
+| `name` | text | — | No | Category label |
+| `parent_id` | uuid | — | Yes | Optional parent category |
+| `type` | text | `'apartment'` | No | One of `apartment`, `house`, `villa`, `land` |
+| `sort_order` | integer | `0` | No | Display order within a type |
+| `created_at` | timestamptz | `now()` | No | Creation timestamp |
 
 #### `profiles`
 
@@ -308,6 +323,21 @@ Key-value store for site configuration (JSON values).
 | `updated_at` | timestamptz | `now()` | No | Last update |
 | `updated_by` | uuid | — | Yes | User who last updated |
 
+#### `contact_submissions`
+
+Stores contact page submissions and property inquiries.
+
+| Column | Type | Default | Nullable | Description |
+|--------|------|---------|----------|-------------|
+| `id` | uuid | `gen_random_uuid()` | No | Primary key |
+| `name` | text | — | No | Sender name |
+| `email` | text | — | No | Sender email |
+| `phone` | text | — | Yes | Sender phone |
+| `message` | text | — | No | Submitted message |
+| `source` | text | `'contact'` | No | `contact` or `property_inquiry` |
+| `property_id` | uuid | — | Yes | Optional property reference |
+| `created_at` | timestamptz | `now()` | No | Submission timestamp |
+
 ### Enums
 
 ```sql
@@ -332,11 +362,20 @@ All tables have RLS enabled. All policies are **PERMISSIVE**.
 
 | Policy | Command | Rule |
 |--------|---------|------|
-| Anyone can view active properties | SELECT | `status = 'active'` (public, no auth needed) |
+| Anyone can view active properties | SELECT | `status = 'active' AND deleted_at IS NULL` (public, no auth needed) |
 | Admins/editors can view all properties | SELECT | `is_admin_or_editor(auth.uid())` |
 | Admins/editors can insert properties | INSERT | `is_admin_or_editor(auth.uid())` |
 | Admins/editors can update properties | UPDATE | `is_admin_or_editor(auth.uid())` |
 | Admins can delete properties | DELETE | `has_role(auth.uid(), 'admin')` |
+
+#### `categories`
+
+| Policy | Command | Rule |
+|--------|---------|------|
+| Anyone can view categories | SELECT | `true` |
+| Admins can insert categories | INSERT | `has_role(auth.uid(), 'admin')` |
+| Admins can update categories | UPDATE | `has_role(auth.uid(), 'admin')` |
+| Admins can delete categories | DELETE | `has_role(auth.uid(), 'admin')` |
 
 #### `profiles`
 
@@ -361,6 +400,14 @@ All tables have RLS enabled. All policies are **PERMISSIVE**.
 |--------|---------|------|
 | Admins can manage site settings | ALL | `has_role(auth.uid(), 'admin')` |
 | Editors can view site settings | SELECT | `is_admin_or_editor(auth.uid())` |
+
+#### `contact_submissions`
+
+| Policy | Command | Rule |
+|--------|---------|------|
+| Anyone can submit contact forms | INSERT | `true` for anon and authenticated callers |
+| Admins/editors can view contact submissions | SELECT | `is_admin_or_editor(auth.uid())` |
+| Admins can delete contact submissions | DELETE | `has_role(auth.uid(), 'admin')` |
 
 ---
 
@@ -450,6 +497,26 @@ const { user, role, signIn, signOut } = useAuth();
 5. Insert role into `user_roles` table
 6. Return the new user's ID
 
+### Other deployed functions
+
+All edge functions are configured with `verify_jwt = false` in `supabase/config.toml` because each function handles CORS preflight and, where required, validates the bearer token itself.
+
+| Function | Auth | Purpose |
+|----------|------|---------|
+| `admin-update-user` | Admin JWT required | Updates a user's role and/or profile name. |
+| `admin-delete-user` | Admin JWT required | Removes a user role by `role_id` or `user_id`. |
+| `admin-properties` | Admin/editor JWT required | Creates and updates properties; admins can soft-delete properties. |
+| `contact-submit` | Public | Inserts into `contact_submissions` and, when `RESEND_API_KEY` and `site_settings.key = 'site' -> contact_email` are set, sends a notification email. |
+
+Required function environment variables:
+
+| Variable | Used by | Notes |
+|----------|---------|-------|
+| `SUPABASE_URL` | All functions | Supabase project URL. |
+| `SUPABASE_ANON_KEY` | `admin-create-user` | Used to validate JWT claims. |
+| `SUPABASE_SERVICE_ROLE_KEY` | All functions | Used for admin/service operations; keep server-side only. |
+| `RESEND_API_KEY` | `contact-submit` | Optional; when omitted, submissions are stored but no email is sent. |
+
 ---
 
 ## Public Features
@@ -480,13 +547,13 @@ const { user, role, signIn, signOut } = useAuth();
   2. Share link → renders as clickable link
   3. No URL → auto-generates embed from address/location
 - **View counter** — Increments on first visit via `increment_property_views` RPC
-- **Inquiry form** — Name, email, phone, message (currently toast-only)
+- **Inquiry form** — Name, email, phone, message; submits through `contact-submit`.
 
 ### Contact Page (`/contact`)
 
 - Contact information cards (address, phone, email)
 - Contact form with name, email, phone, message fields
-- **Note:** Form submissions currently show a success toast but are not persisted
+- Submissions are persisted in `contact_submissions` through the `contact-submit` edge function.
 
 ### 404 Page
 
@@ -750,13 +817,13 @@ getDiscountPercent(185000, 165000)     // → 11
 
 ## Unfinished Features & Next Steps
 
-### 1. Contact Form Persistence
-**Status:** UI complete, not connected to backend.  
-**Current behavior:** Submitting the contact form or property inquiry form shows a success toast but does not save the submission anywhere.  
-**Recommended next step:** Create a `contact_submissions` table with columns for name, email, phone, message, property_id (optional), and created_at. Save form data on submit. Optionally send email notifications via an edge function.
+### 1. Contact Submission Review UI
+**Status:** Backend persistence is implemented.  
+**Current behavior:** Contact and property inquiry forms submit through `contact-submit`, which stores rows in `contact_submissions` and can send email notifications via Resend. There is not yet an admin UI for reviewing submissions.
+**Recommended next step:** Add an admin submissions page for filtering, reading, and deleting `contact_submissions` rows.
 
 ### 2. Leaked Password Protection
-**Status:** Configuration added to `config.toml` (`leaked_password_protection = "enabled"`), but may require platform-level activation.  
+**Status:** Local config enforces `minimum_password_length = 8`; leaked password protection may require platform-level activation.  
 **Recommended next step:** Verify enforcement via the Lovable Cloud backend settings.
 
 ### 3. Contact Information Placeholders
@@ -769,10 +836,10 @@ getDiscountPercent(185000, 165000)     // → 11
 **Current behavior:** Footer and contact page use hardcoded values. The `site_settings` table stores configuration but public components don't read from it.  
 **Recommended next step:** Create a `useSiteSettings()` hook and wire it into footer, contact page, and meta tags.
 
-### 5. Property Type Expansion
-**Status:** Database supports free-text type field; admin form offers only `apartment` and `home`.  
-**Current behavior:** Settings page allows configuring Villa and Land as default types, but PropertyForm only has Apartment and Home in its dropdown.  
-**Recommended next step:** Sync property type options between admin settings and the property creation form.
+### 5. Public Property Type Labels
+**Status:** Database and admin forms support `apartment`, `house`, `villa`, and `land`.  
+**Current behavior:** Some public listing card labels still collapse non-apartment types to the generic home label.
+**Recommended next step:** Share the full type-label mapping used by property detail pages with listing cards and admin tables.
 
 ### 6. Dark Mode Toggle
 **Status:** Dark mode CSS variables are fully defined in `index.css`.  

@@ -2,10 +2,19 @@ project_id = "yyolaehdplysgvzvxdms"
 
 [auth]
 enable_signup = true
-
-[auth.password]
-min_length = 8
-leaked_password_protection = "enabled"
+minimum_password_length = 8
 
 [functions.admin-create-user]
+verify_jwt = false
+
+[functions.admin-update-user]
+verify_jwt = false
+
+[functions.admin-delete-user]
+verify_jwt = false
+
+[functions.admin-properties]
+verify_jwt = false
+
+[functions.contact-submit]
 verify_jwt = false

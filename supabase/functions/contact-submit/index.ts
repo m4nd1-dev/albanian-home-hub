@@ -69,18 +69,18 @@ Deno.serve(async (req) => {
       return jsonResp({ error: insertError.message }, 500);
     }
 
-    // Fetch admin contact email from site_settings
+    // Admin settings store contact_email inside the "site" JSON object.
     const { data: settingsRow } = await serviceClient
       .from("site_settings")
       .select("value")
-      .eq("key", "contact_email")
+      .eq("key", "site")
       .maybeSingle();
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     const contactEmail =
-      typeof settingsRow?.value === "string"
-        ? settingsRow.value
-        : (settingsRow?.value as { email?: string })?.email ?? null;
+      typeof settingsRow?.value === "object" && settingsRow.value !== null
+        ? (settingsRow.value as { contact_email?: string }).contact_email?.trim() || null
+        : null;
 
     if (resendApiKey && contactEmail) {
       const isPropertyInquiry = submissionSource === "property_inquiry";
@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       }
     } else {
       if (!resendApiKey) console.warn("RESEND_API_KEY not set – skipping email");
-      if (!contactEmail) console.warn("No contact_email in site_settings – skipping email");
+      if (!contactEmail) console.warn("No site.contact_email in site_settings – skipping email");
     }
 
     return jsonResp({ ok: true }, 200);
